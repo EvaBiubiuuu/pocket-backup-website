@@ -13,13 +13,17 @@
 <meta property="og:description" content="Click through a fictional 2-person Brisbane electrical business: Monday money report, job tracker, send-a-job form.">
 <meta property="og:image" content="https://pocket-backup.netlify.app/brand/og-image-1200x630.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&display=swap">
 <style>
+/* BRAND: swap these when the new logo/colours are chosen. Logo file is set once in the <header>. */
 :root{
-  --bg:#fff;--ink:#1d2440;--muted:#5b6490;--line:#e2e5ef;--soft:#f4f5fa;
-  --accent:#ffd23f;--navy:#1d2440;--slate:#8a93b8;
+  --brand:#1d2440;      /* main brand colour (header, dark buttons) */
+  --brand-2:#ffd23f;    /* accent (primary button, small markers) */
+  --brand-2-ink:#1d2440;/* text on the accent */
+  --bg:#fff;--ink:#22262e;--muted:#5f6570;--line:#e3e5e8;--soft:#f6f7f8;
+  --accent:var(--brand-2);--navy:var(--brand);--slate:#9aa0aa;
   --ok:#2f8a4f;--ok-bg:#e4f2e8;--warn:#9a6a00;--warn-bg:#fff4cc;--bad:#b9382f;--bad-bg:#f8e2df;
-  --f:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--fh:"Barlow",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -28,51 +32,54 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px var(--navy)}
 .in{max-width:1040px;margin:0 auto;padding:0 16px}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-h1,h2,h3{margin:0;line-height:1.15;font-weight:700}
-h1{font-size:clamp(26px,4vw,34px)}
+.eyebrow{font-size:14px;color:var(--muted)}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:600;font-family:var(--fh)}
+h1{font-size:clamp(24px,3.4vw,30px)}
 h2{font-size:22px}
 h3{font-size:17px}
 p{margin:0}
 .muted{color:var(--muted)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:9px 14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cfd3d8;background:#fff;border-radius:4px;padding:9px 14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--slate)}
-.btn.y{background:var(--accent);border-color:var(--accent);color:var(--navy)}
+.btn.y{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.n{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn.sm{padding:5px 10px;font-size:14px}
 .btn[disabled]{opacity:.55;cursor:default}
 
 /* demo strip + header */
-.strip{background:var(--accent);color:var(--navy);font-size:14px;font-weight:600;text-align:center;padding:6px 12px}
-header{background:var(--navy);color:#fff}
+.strip{background:var(--soft);color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);text-align:center;padding:6px 12px}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
 header .bar{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
 header img{height:34px;display:block}
 .biz{margin-left:auto;text-align:right;font-size:14px;line-height:1.3}
 .biz b{display:block;font-size:16px}
-.biz span{color:#aab1cf}
-nav{background:var(--navy);border-top:1px solid #2e3760;position:sticky;top:0;z-index:20}
+.biz span{color:var(--muted)}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 nav .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav .in::-webkit-scrollbar{display:none}
-nav button{background:none;border:0;color:#cfd4ea;padding:12px 12px 10px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;white-space:nowrap}
-nav button[aria-selected="true"]{color:#fff;border-bottom-color:var(--accent)}
-nav button .dot{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--navy);font-size:12px;line-height:18px;text-align:center;margin-left:6px;padding:0 5px}
+nav button{background:none;border:0;color:var(--muted);padding:12px 12px 10px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand)}
+nav button .dot{display:inline-block;color:var(--bad);font-size:13px;margin-left:4px}
+nav button .dot:before{content:"("}nav button .dot:after{content:")"}
 
-main{padding-top:24px}
+main{padding-top:32px}
 .view{display:none}
 .view.on{display:block}
 .head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.card{border:1px solid var(--line);border-radius:10px;background:#fff;padding:18px}
+.card{border:1px solid var(--line);border-radius:6px;background:#fff;padding:18px}
 .grid{display:grid;gap:14px}
 .g3{grid-template-columns:repeat(3,1fr)}
 .g2{grid-template-columns:1.2fr 1fr}
 @media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
-.kpi .v{font-size:32px;font-weight:800;line-height:1.1;margin-top:4px}
+.kpi .v{font-size:30px;font-weight:600;line-height:1.1;margin-top:4px}
 .kpi .s{font-size:14px;color:var(--muted)}
-.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 9px;white-space:nowrap}
-.p-ok{background:var(--ok-bg);color:var(--ok)}
-.p-warn{background:var(--warn-bg);color:var(--warn)}
-.p-bad{background:var(--bad-bg);color:var(--bad)}
-.p-info{background:var(--soft);color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;color:var(--muted)}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.p-ok{color:var(--ok)}
+.p-warn{color:var(--warn)}
+.p-bad{color:var(--bad)}
+.p-info{color:var(--muted)}
+.p-info:before{background:#b8bdc4}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
@@ -81,28 +88,28 @@ main{padding-top:24px}
 .tick{width:20px;height:20px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:inline-grid;place-items:center;font-size:12px;flex:none}
 
 /* report */
-.mail{max-width:640px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mail{max-width:640px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .mail .mh{background:var(--soft);padding:12px 18px;font-size:14px;border-bottom:1px solid var(--line)}
 .mail .mb{padding:20px 18px}
 .mail table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:15px}
 .mail td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .mail td.r{text-align:right;font-weight:700;white-space:nowrap}
-.big{font-size:40px;font-weight:800;line-height:1}
+.big{font-size:34px;font-weight:600;line-height:1.1;font-family:var(--fh)}
 .sect{margin-top:18px}
 .sect h3{margin-bottom:6px}
 .sect ul{margin:0;padding-left:18px}
 
 /* board */
 .board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
-.col{background:var(--soft);border-radius:10px;padding:10px;min-height:120px}
-.col h3{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:2px 2px 8px;display:flex;justify-content:space-between}
-.job{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
+.col{background:var(--soft);border-radius:6px;padding:10px;min-height:120px}
+.col h3{font-size:14px;font-family:var(--f);font-weight:600;color:var(--muted);margin:2px 2px 8px;display:flex;justify-content:space-between}
+.job{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:4px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
 .job:hover{border-color:var(--slate)}
 .job b{display:block;font-size:15px}
 .job span{display:block;font-size:13px;color:var(--muted)}
-.job .pill{margin-top:6px}
+.job .pill{margin-top:6px;display:flex}
 .job.flash{animation:fl 1.6s ease 2}
-@keyframes fl{50%{box-shadow:0 0 0 3px var(--accent)}}
+@keyframes fl{50%{border-color:var(--brand)}}
 
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(29,36,64,.35);z-index:40;display:none}
@@ -115,17 +122,16 @@ main{padding-top:24px}
 .tl li:last-child:before{display:none}
 .tl .m{position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:11px;display:grid;place-items:center}
 .tl .done .m{background:var(--ok);border-color:var(--ok);color:#fff}
-.tl .now .m{background:var(--accent);border-color:var(--accent)}
+.tl .now .m{background:#fff;border-color:var(--brand);border-width:6px}
 .tl small{display:block;color:var(--muted);font-size:13px}
-.who{font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
-.who.pb{background:var(--navy);color:#fff}
-.who.you{background:var(--accent);color:var(--navy)}
-.who.ext{background:var(--soft);color:var(--muted)}
+.who{font-size:13px;margin-left:6px;color:var(--muted)}
+.who:before{content:"· "}
+.who.you{color:var(--ink);font-weight:600}
 
 /* phone */
 .phone-wrap{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:28px;align-items:start}
 @media(max-width:820px){.phone-wrap{grid-template-columns:1fr}}
-.phone{border:10px solid var(--navy);border-radius:34px;padding:18px 16px 22px;background:#fff;max-width:360px}
+.phone{border:1px solid #cfd3d8;border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:18px 16px 22px;background:#fff;max-width:360px}
 .phone .notch{width:90px;height:6px;border-radius:3px;background:var(--line);margin:-6px auto 14px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 input,select,textarea{width:100%;border:1px solid #c9cde0;border-radius:6px;padding:10px;background:#fff}
@@ -139,53 +145,51 @@ textarea{min-height:64px}
 
 /* invoices */
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
-.tbl th{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.tbl th{font-size:13px;font-weight:600;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 .tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl td.r,.tbl th.r{text-align:right}
-@media(max-width:640px){.tbl .hide-s{display:none}}
+@media(max-width:640px){.tbl .hide-s,.tbl thead{display:none}.tbl tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.tbl td{border:0;padding:0}.tbl td.r{text-align:right}.tbl tr td:nth-child(4){grid-column:1}.tbl tr td:nth-child(5){grid-column:2;grid-row:2}}
 .sms{background:var(--soft);border-radius:12px 12px 12px 2px;padding:10px 12px;font-size:14px;margin-top:8px;max-width:420px}
 
 /* website */
-.site{border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.site .bb{background:var(--soft);padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.site{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.site .bb{background:var(--soft);padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 .site .hero{background:#14324a;color:#fff;padding:28px 22px}
 .site .hero h2{font-size:28px}
 .site .body{padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media(max-width:720px){.site .body{grid-template-columns:1fr}}
 
 /* how it's built note */
-.note{border-left:4px solid var(--accent);background:var(--soft);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px}
+.note{border-top:1px solid var(--line);padding:18px 0 0;font-size:15px;color:var(--muted)}
+.note b{color:var(--ink)}
 
 /* tour */
-.tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#fff;color:var(--ink);border:1px solid #cfd3d8;border-radius:8px;padding:14px 16px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .tour .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tour .steps{display:flex;gap:4px}
-.tour .steps i{width:22px;height:4px;border-radius:2px;background:#3b4573}
-.tour .steps i.on{background:var(--accent)}
+.tour .steps{font-size:13px;color:var(--muted)}
 .tour h3{margin:8px 0 4px;font-size:18px}
-.tour p{color:#d6dbef;font-size:15px}
+.tour p{color:var(--muted);font-size:15px}
 .tour .act{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
-.tour .btn{border-color:#3b4573;background:transparent;color:#fff}
-.tour .btn.y{background:var(--accent);color:var(--navy);border-color:var(--accent)}
-.tour .x{background:none;border:0;color:#aab1cf;cursor:pointer;font-size:14px}
+.tour .x{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px}
 .tour.min{width:auto;padding:10px 14px}
 .tour.min .body{display:none}
-.hl{outline:3px solid var(--accent);outline-offset:4px;border-radius:10px;transition:outline-color .3s}
+.hl{outline:1px dashed var(--slate);outline-offset:6px}
 
-.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-80px);background:var(--ok);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;z-index:60;transition:transform .25s;max-width:calc(100% - 24px)}
+.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:4px;z-index:60;transition:transform .25s;max-width:calc(100% - 24px)}
 .toast.on{transform:translate(-50%,0)}
 
-.cta{background:var(--navy);color:#fff;border-radius:12px;padding:26px 22px;margin-top:34px}
-.cta p{color:#d6dbef;margin-top:8px;max-width:60ch}
+.cta{border:1px solid var(--line);border-radius:6px;padding:24px 22px;margin-top:28px}
+.cta p{color:var(--muted);margin-top:8px;max-width:60ch}
 .cta .btn{margin-top:16px}
 footer{font-size:13px;color:var(--muted);padding:26px 0}
 </style>
 </head>
 <body>
-<div class="strip">Demo · Harbour Line Electrical is a made-up business. All names and numbers are fictional.</div>
+<div class="strip">Example only. Harbour Line Electrical is a made-up business and every name and number here is invented.</div>
 <header>
   <div class="in bar">
-    <a href="/" aria-label="Pocket Backup home"><img src="/brand/pocket-backup-logo-dark.svg" alt="Pocket Backup"></a>
+    <a href="/" aria-label="Pocket Backup home"><img id="logo" src="/brand/pocket-backup-logo.svg" alt="Pocket Backup"></a>
     <div class="biz"><b>Harbour Line Electrical</b><span>2-person crew · Wynnum, Brisbane</span></div>
   </div>
 </header>
@@ -204,19 +208,19 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
 <!-- MONDAY REPORT -->
 <section class="view on" id="v-report" aria-labelledby="h-report">
   <div class="head">
-    <div><span class="eyebrow">Lands in your inbox every Monday, 7 am</span><h1 id="h-report">Your week, on one page</h1></div>
+    <div><h1 id="h-report">Monday report</h1><p class="eyebrow" style="margin-top:4px">An email we send you each Monday morning.</p></div>
   </div>
   <div class="mail" id="mail">
     <div class="mh"><b>From:</b> Pocket Backup &nbsp;·&nbsp; <b>To:</b> Dan, Harbour Line Electrical<br><b>Subject:</b> Monday money report · <span id="rep-date"></span></div>
     <div class="mb">
-      <span class="eyebrow">Money on the way to you</span>
+      <span class="eyebrow">Still to come in</span>
       <div class="big" id="rep-total"></div>
       <p class="muted" id="rep-sub" style="margin-top:6px"></p>
       <table id="rep-table"></table>
-      <div class="sect"><h3>Needs you (2 minutes)</h3><ul id="rep-you"></ul></div>
-      <div class="sect"><h3>Done for you last week</h3><ul id="rep-done"></ul></div>
+      <div class="sect"><h3>Things we need from you</h3><ul id="rep-you"></ul></div>
+      <div class="sect"><h3>What we did last week</h3><ul id="rep-done"></ul></div>
       <div class="sect"><h3>Coming up</h3><ul id="rep-next"></ul></div>
-      <p class="muted" style="margin-top:18px;font-size:14px">Reply to this email with any question. We answer the same day.</p>
+      <p class="muted" style="margin-top:18px;font-size:14px">Questions? Just reply to this email.</p>
     </div>
   </div>
 </section>
@@ -224,8 +228,8 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
 <!-- JOBS -->
 <section class="view" id="v-jobs" aria-labelledby="h-jobs">
   <div class="head">
-    <div><span class="eyebrow">Every job, from approval to paid</span><h1 id="h-jobs">Where is each job?</h1></div>
-    <p class="muted" style="max-width:40ch">Tap a job to see what's done, what's next and who has it.</p>
+    <div><h1 id="h-jobs">Jobs</h1><p class="eyebrow" style="margin-top:4px">Each column is a stage, from first enquiry to paid.</p></div>
+    <p class="muted" style="max-width:40ch">Click a job to see its steps and who is handling each one.</p>
   </div>
   <div class="board" id="board"></div>
 </section>
@@ -233,7 +237,7 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
 <!-- SEND A JOB -->
 <section class="view" id="v-send" aria-labelledby="h-send">
   <div class="head">
-    <div><span class="eyebrow">From the van, in about 30 seconds</span><h1 id="h-send">Send us a job from your phone</h1></div>
+    <div><h1 id="h-send">Send a job</h1><p class="eyebrow" style="margin-top:4px">A short form you can fill in on your phone.</p></div>
   </div>
   <div class="phone-wrap">
     <div class="phone" id="phone">
@@ -261,7 +265,7 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
     <div>
       <div class="card" id="send-result">
         <h3>What happens next</h3>
-        <p class="muted" style="margin-top:6px">Fill in the form and press send. We check it straight away and tell you only what is missing, so you don't get a job knocked back weeks later.</p>
+        <p class="muted" style="margin-top:6px">After you send a job, we check it and let you know if anything is missing.</p>
       </div>
     </div>
   </div>
@@ -270,18 +274,18 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
 <!-- INVOICES -->
 <section class="view" id="v-money" aria-labelledby="h-money">
   <div class="head">
-    <div><span class="eyebrow">Sent on time, chased politely</span><h1 id="h-money">Invoices</h1></div>
-    <p class="muted" style="max-width:42ch">We send the invoice the day the paperwork is done, and follow up so you don't have to make the awkward call.</p>
+    <div><h1 id="h-money">Invoices</h1></div>
+    <p class="muted" style="max-width:42ch">We send invoices when a job is finished and follow up on late payments.</p>
   </div>
-  <div class="card" style="overflow-x:auto"><table class="tbl" id="inv"></table></div>
+  <div class="card"><table class="tbl" id="inv"></table></div>
   <div id="chase-out"></div>
 </section>
 
 <!-- WEBSITE -->
 <section class="view" id="v-site" aria-labelledby="h-site">
   <div class="head">
-    <div><span class="eyebrow">Optional extra</span><h1 id="h-site">A simple website that feeds your jobs list</h1></div>
-    <p class="muted" style="max-width:42ch">Quote requests from your site go straight into your jobs, so no enquiry sits in an inbox. Try it below.</p>
+    <div><h1 id="h-site">Website (optional)</h1></div>
+    <p class="muted" style="max-width:42ch">If you want one, we can set up a simple website. Quote requests from it are added to your jobs list.</p>
   </div>
   <div class="site">
     <div class="bb">harbourline-electrical.com.au (example)</div>
@@ -303,13 +307,12 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
   </div>
 </section>
 
-<div class="note" style="margin-top:30px"><b>Is this new software?</b> No. We set this up in tools small electrical businesses already use, such as a job app (for example ServiceM8 or Tradify) connected to your accounting (for example Xero). Then we run the paperwork for you. You keep your own logins and your own bank details.</div>
+<div class="note" style="margin-top:30px"><b>Is this new software?</b> No. We set this up in tools you may already use, such as ServiceM8 or Tradify for jobs and Xero for invoices, and then do the admin for you. You keep your own logins and bank details.</div>
 
 <div class="cta" id="cta">
-  <span class="eyebrow" style="color:#aab1cf">See it with your real numbers</span>
-  <h2 style="margin-top:6px">Send us your last 5 jobs. We'll make your real Monday report, free.</h2>
-  <p>Just the customer, job type, install date and where it's up to. We send back your report, with every job that's stuck and the money waiting on it. No obligation.</p>
-  <a class="btn y" id="cta-btn" href="mailto:qld.pocketbackup@gmail.com?subject=My%20last%205%20jobs%20for%20a%20free%20Monday%20report&body=Hi%20Pocket%20Backup%2C%0A%0AHere%20are%20my%20last%205%20jobs%3A%0A%0A1.%20Customer%20%2F%20suburb%20%2F%20job%20type%20%2F%20install%20date%20%2F%20where%20it%27s%20up%20to%0A2.%0A3.%0A4.%0A5.%0A%0AMy%20name%20and%20business%3A%0A">Email my last 5 jobs</a>
+  <h2>Want to see this with your own jobs?</h2>
+  <p>Email us your last 5 jobs (customer, job type, install date and where each one is up to). We'll send back your Monday report, free and with no obligation.</p>
+  <a class="btn y" id="cta-btn" href="mailto:qld.pocketbackup@gmail.com?subject=My%20last%205%20jobs%20for%20a%20free%20Monday%20report&body=Hi%20Pocket%20Backup%2C%0A%0AHere%20are%20my%20last%205%20jobs%3A%0A%0A1.%20Customer%20%2F%20suburb%20%2F%20job%20type%20%2F%20install%20date%20%2F%20where%20it%27s%20up%20to%0A2.%0A3.%0A4.%0A5.%0A%0AMy%20name%20and%20business%3A%0A">Email us your last 5 jobs</a>
 </div>
 
 <footer>Pocket Backup · Admin help when you need it. No hiring required. · <a href="/">pocket-backup.netlify.app</a> · <button class="btn sm" id="reset" type="button">Reset demo</button></footer>
@@ -370,7 +373,7 @@ function statusPill(j){
   if(j.stage===5){var age=-j.inv; if(age>14) return '<span class="pill p-bad">Overdue '+(age-14)+' days</span>'; return '<span class="pill p-info">Due in '+(14-age)+' days</span>'}
   if(j.stage===0) return '<span class="pill p-info">New · '+esc(j.src||"Phone")+'</span>';
   var t=TASKS[j.stage][Math.min(j.step,TASKS[j.stage].length-1)];
-  return t[1]==="ext"?'<span class="pill p-info">Waiting on '+(j.stage===1?"Energex":j.stage===3?"retailer":"STC agent")+'</span>':'<span class="pill p-info">We\'re on it</span>';
+  return t[1]==="ext"?'<span class="pill p-info">Waiting on '+(j.stage===1?"Energex":j.stage===3?"retailer":"STC agent")+'</span>':'<span class="pill p-info">With us</span>';
 }
 
 function renderBoard(){
@@ -389,16 +392,16 @@ function renderBoard(){
 function openJob(id){
   var j=jobs.find(function(x){return x.id===id}); if(!j) return;
   var h='<div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><div><span class="eyebrow">'+j.id+'</span><h2>'+esc(j.name)+'</h2><p class="muted">'+esc(j.sub)+' · '+esc(j.type)+(j.value?' · '+money(j.value):'')+'</p></div><button class="btn sm" id="dclose" type="button">Close</button></div>';
-  if(j.need) h+='<div class="card" style="margin-top:14px;border-color:var(--accent);background:var(--warn-bg)"><b>Needs you:</b> '+esc(j.need)+'<br><button class="btn y sm" style="margin-top:8px" data-fix="'+j.id+'" type="button">Upload photo</button></div>';
+  if(j.need) h+='<div class="card" style="margin-top:14px;background:var(--soft)"><b>Waiting on you:</b> '+esc(j.need)+'<br><button class="btn y sm" style="margin-top:8px" data-fix="'+j.id+'" type="button">Upload photo</button></div>';
   h+='<ol class="tl">';
   TASKS.forEach(function(stage,si){stage.forEach(function(t,ti){
     var done = si<j.stage || (si===j.stage && ti<j.step) || j.stage===6;
     var cur = !done && si===j.stage && ti===j.step;
-    var who = t[1]==="pb"?'<span class="who pb">POCKET BACKUP</span>':t[1]==="you"?'<span class="who you">YOU</span>':'<span class="who ext">'+(si===1||si===3?"NETWORK":si===4?"STC AGENT":"CUSTOMER")+'</span>';
+    var who = t[1]==="pb"?'<span class="who pb">us</span>':t[1]==="you"?'<span class="who you">you</span>':'<span class="who ext">'+(si===1||si===3?"network":si===4?"STC agent":"customer")+'</span>';
     var when = done?'Done':cur?'Now':'Next';
     h+='<li class="'+(done?"done":cur?"now":"")+'"><span class="m">'+(done?"✓":"")+'</span>'+esc(t[0])+who+'<small>'+when+'</small></li>';
   })});
-  h+='</ol><p class="muted" style="font-size:14px">You only see the steps marked YOU. We do the rest and chase the network, retailer and STC agent.</p>';
+  h+='</ol><p class="muted" style="font-size:14px">You only need to do the steps marked "you". We handle the rest, including following up with the network, retailer and STC agent.</p>';
   $("drawer").innerHTML=h; $("drawer").classList.add("on"); $("scrim").classList.add("on"); $("drawer").setAttribute("aria-hidden","false");
   $("dclose").focus();
 }
@@ -410,7 +413,7 @@ function renderInvoices(){
   rows.forEach(function(j){
     var age=-j.inv, over=j.stage===5&&age>14;
     var st=j.stage===6?'<span class="pill p-ok">Paid '+fmt(d(j.paid))+'</span>':chased[j.id]?'<span class="pill p-info">Reminder sent today</span>':statusPill(j);
-    var act=over&&!chased[j.id]?'<button class="btn y sm" data-chase="'+j.id+'" type="button">Chase it</button>':'';
+    var act=over&&!chased[j.id]?'<button class="btn sm" data-chase="'+j.id+'" type="button">Send reminder</button>':'';
     h+='<tr><td><b>'+esc(j.name)+'</b><br><span class="muted" style="font-size:13px">'+esc(j.type)+'</span></td><td class="hide-s">'+fmt(d(j.inv))+'</td><td class="r">'+money(j.value)+'</td><td>'+st+'</td><td class="r">'+act+'</td></tr>';
   });
   $("inv").innerHTML=h+'</tbody>';
@@ -419,12 +422,12 @@ function renderInvoices(){
 }
 function chase(id){
   var j=jobs.find(function(x){return x.id===id}); chased[id]=true; renderInvoices(); renderReport();
-  $("chase-out").innerHTML='<div class="card" style="margin-top:14px"><span class="eyebrow">Sent by us, from your business name</span><div class="sms">Hi '+esc(j.name.split(" ")[0])+', just a friendly reminder that invoice '+j.id+' for '+money(j.value)+' ('+esc(j.type)+') was due on '+fmt(d(j.inv+14))+'. You can pay by the link in the original email. Any questions, just reply. Thanks, Harbour Line Electrical</div><p class="muted" style="font-size:14px;margin-top:8px">If there is no payment in 7 days, we send a second note and let you know before anything firmer.</p></div>';
+  $("chase-out").innerHTML='<div class="card" style="margin-top:14px"><span class="eyebrow">Reminder sent in your business name:</span><div class="sms">Hi '+esc(j.name.split(" ")[0])+', just a friendly reminder that invoice '+j.id+' for '+money(j.value)+' ('+esc(j.type)+') was due on '+fmt(d(j.inv+14))+'. You can pay by the link in the original email. Any questions, just reply. Thanks, Harbour Line Electrical</div><p class="muted" style="font-size:14px;margin-top:8px">If there is no payment in 7 days, we send a second note and let you know before anything firmer.</p></div>';
   toast("Reminder sent to "+j.name);
 }
 
 function renderReport(){
-  $("rep-date").textContent=fmt(now);
+  var mon=new Date(now); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)); $("rep-date").textContent=fmt(mon);
   var open=jobs.filter(function(j){return j.stage>=1&&j.stage<=5});
   var total=open.reduce(function(s,j){return s+j.value},0);
   var overdue=jobs.filter(function(j){return j.stage===5&&-j.inv>14});
@@ -436,7 +439,7 @@ function renderReport(){
     t+='<tr><td>'+g[0]+'<br><span class="muted" style="font-size:13px">'+l.map(function(j){return esc(j.name)}).join(", ")+'</span></td><td class="r">'+money(l.reduce(function(s,j){return s+j.value},0))+'</td></tr>'});
   $("rep-table").innerHTML=t;
   var you=jobs.filter(function(j){return j.need});
-  $("rep-you").innerHTML=you.length?you.map(function(j){return '<li>'+esc(j.name)+': '+esc(j.need)+'</li>'}).join(""):'<li>Nothing this week. Enjoy the weekend.</li>';
+  $("rep-you").innerHTML=you.length?you.map(function(j){return '<li>'+esc(j.name)+': '+esc(j.need)+'</li>'}).join(""):'<li>Nothing this week.</li>';
   var done=["Lodged Energex pre-approval for Sarah Nguyen","Sent completion paperwork for Bayside Cafe","Checked and lodged STC paperwork for Mark Davies","Sent invoice to Aisha Rahman the same day the job closed","Called back Ben Harris (website enquiry) and booked a quote visit"];
   Object.keys(chased).forEach(function(id){var j=jobs.find(function(x){return x.id===id}); done.push("Sent a payment reminder to "+j.name)});
   jobs.filter(function(j){return j.isNew}).forEach(function(j){done.push("Checked new job for "+j.name+" and started the paperwork")});
@@ -459,7 +462,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeJob()})
 $("drawer").addEventListener("click",function(e){
   if(e.target.id==="dclose") closeJob();
   var f=e.target.dataset&&e.target.dataset.fix;
-  if(f){var j=jobs.find(function(x){return x.id===f}); delete j.need; j.stage=3; j.step=0; renderAll(); openJob(f); toast("Photo received. We've sent the paperwork to the network.")}
+  if(f){var j=jobs.find(function(x){return x.id===f}); delete j.need; j.stage=3; j.step=0; renderAll(); openJob(f); toast("Photo received")}
 });
 $("inv").addEventListener("click",function(e){var c=e.target.dataset&&e.target.dataset.chase; if(c) chase(c)});
 
@@ -478,14 +481,14 @@ $("f-job").addEventListener("submit",function(e){
     [photoCount>=2,photoCount>=2?photoCount+" photos received":"Photos of switchboard and meter box"],
     [false,"NMI (meter number)"]
   ];
-  var h='<span class="pill p-ok">Received · '+id+'</span><h3 style="margin-top:8px">Thanks. Here\'s our check of '+esc(name)+'\'s job</h3><ul class="chk">';
+  var h='<span class="pill p-ok">Received ('+id+')</span><h3 style="margin-top:8px">We\'ve checked '+esc(name)+'\'s job</h3><ul class="chk">';
   checks.forEach(function(c){h+='<li><span class="'+(c[0]?"ok":"x")+'">'+(c[0]?"✓":"✗")+'</span><span>'+esc(c[1])+'</span></li>'});
-  h+='</ul><p style="margin-top:10px"><b>Missing:</b> the NMI. You don\'t need to do anything. We\'ll ask '+esc(name.split(" ")[0])+' for a power bill by text today.'+(photoCount<2?' <b>Please add the switchboard and meter photos</b> when you\'re next on site.':'')+'</p>';
-  h+='<p style="margin-top:10px"><b>Next from us:</b> '+(solar?'lodge the Energex pre-approval within 1 business day and tell you when it\'s approved.':'book it in and send the invoice the day it\'s done.')+'</p>';
+  h+='</ul><p style="margin-top:10px"><b>Missing:</b> the NMI. You don\'t need to do anything. We\'ll ask '+esc(name.split(" ")[0])+' for a copy of their power bill.'+(photoCount<2?' <b>Please add the switchboard and meter photos</b> when you\'re next on site.':'')+'</p>';
+  h+='<p style="margin-top:10px"><b>Next:</b> '+(solar?'we lodge the Energex pre-approval and let you know when it\'s approved.':'we add it to your jobs and send the invoice when it\'s finished.')+'</p>';
   h+='<button class="btn n sm" style="margin-top:12px" type="button" id="see-job">See it in your jobs</button>';
   $("send-result").innerHTML=h;
   jobs.push({id:id,name:name,sub:sub,type:type,value:0,stage:solar?1:2,step:0,isNew:true,need:photoCount<2?"Switchboard and meter photos":undefined,days:0});
-  renderAll(); toast("Job sent. We're on it."); $("send-result").scrollIntoView({behavior:"smooth",block:"start"});
+  renderAll(); toast("Job sent"); $("send-result").scrollIntoView({behavior:"smooth",block:"start"});
   $("see-job").addEventListener("click",function(){show("jobs");setTimeout(function(){var b=document.querySelector('.job[data-id="'+id+'"]'); if(b){b.classList.add("flash");b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}},300)});
 });
 $("f-quote").addEventListener("submit",function(e){
@@ -493,7 +496,7 @@ $("f-quote").addEventListener("submit",function(e){
   var name=$("q-name").value.trim()||"Website visitor", sub=$("q-sub").value.trim()||"Brisbane";
   var id="J-W"+(jobs.length+1);
   jobs.push({id:id,name:name,sub:sub,type:$("q-what").value,value:0,stage:0,step:0,src:"Website",days:0});
-  renderAll(); toast("Quote request is now in your Jobs list. We call them back today.");
+  renderAll(); toast("Quote request added to Jobs");
 });
 $("reset").addEventListener("click",function(){reset(); show("report"); tour(0); toast("Demo reset")});
 
@@ -502,24 +505,24 @@ function toast(s){var t=$("toast"); t.textContent=s; t.classList.add("on"); clea
 
 // tour
 var STEPS=[
-  {v:"report",el:"mail",t:"1. Your Monday report",p:"Every Monday you get one email: how much money is on the way, what's stuck, and the 2-minute jobs only you can do. No logging in."},
-  {v:"jobs",el:"board",t:"2. Every job, from approval to paid",p:"Each column is a step between enquiry and money in the bank. Tap Tom & Priya Walsh: it needs one photo from you. Press Upload photo and watch it move."},
-  {v:"send",el:"phone",t:"3. Send a job from the van",p:"Five fields and a few photos. Press Send and we check it on the spot and tell you only what's missing."},
-  {v:"money",el:"inv",t:"4. Invoices go out, and get chased",p:"Lee Chen's invoice is overdue. Press Chase it to see the polite reminder we send in your business name."},
-  {v:"site",el:"f-quote",t:"5. Optional: a website that feeds your jobs",p:"Submit the quote form. The enquiry lands in your Jobs list and we call the customer back."},
-  {v:null,el:"cta",t:"That's it. Want to see your own numbers?",p:"Send us your last 5 jobs and we'll make your real Monday report, free."}
+  {v:"report",el:"mail",t:"Monday report",p:"Each Monday we email you a short summary: money still to come in, anything that is overdue, and anything we need from you."},
+  {v:"jobs",el:"board",t:"Jobs",p:"Every job and the stage it is at. Try clicking Tom & Priya Walsh. That job is waiting on a photo, and you can upload it there."},
+  {v:"send",el:"phone",t:"Send a job",p:"When you win a job, send us the basics and a few photos from your phone. We check it and tell you if anything is missing."},
+  {v:"money",el:"inv",t:"Invoices",p:"We send invoices and follow up late payments. Lee Chen's invoice is overdue. Click Send reminder to see the message we would send."},
+  {v:"site",el:"f-quote",t:"Website (optional)",p:"If you need a website, we can set up a simple one. Quote requests from it go into your jobs list."},
+  {v:null,el:"cta",t:"That's the overview",p:"If you'd like to see it with your own jobs, email us your last 5 and we'll send back your Monday report, free."}
 ];
 var ti=0;
-$("tsteps").innerHTML=STEPS.map(function(){return "<i></i>"}).join("");
+
 function tour(i){
   ti=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[ti];
   document.querySelectorAll(".hl").forEach(function(x){x.classList.remove("hl")});
   if(s.v) show(s.v);
   var el=$(s.el); if(el){el.classList.add("hl"); if(!s.v) setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"center"})},50)}
   $("tt").textContent=s.t; $("tp").textContent=s.p;
-  [].forEach.call($("tsteps").children,function(x,k){x.classList.toggle("on",k<=ti)});
+  $("tsteps").textContent="Step "+(ti+1)+" of "+STEPS.length;
   $("tback").disabled=ti===0;
-  $("tnext").textContent=ti===STEPS.length-1?"Email my last 5 jobs":"Next";
+  $("tnext").textContent=ti===STEPS.length-1?"Email us":"Next";
 }
 $("tnext").addEventListener("click",function(){if(ti===STEPS.length-1){location.href=$("cta-btn").href}else tour(ti+1)});
 $("tback").addEventListener("click",function(){tour(ti-1)});
