@@ -6,24 +6,22 @@
 <title>Demo: your back office, run by Pocket Backup</title>
 <meta name="description" content="A 3-minute clickable demo for electricians: your Monday money report, every job from approval to paid, and a phone form to send jobs in. Fictional business, made-up data.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1d2440">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/demo/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="Pocket Backup demo: your back office in 3 minutes">
 <meta property="og:description" content="Click through a fictional 2-person Brisbane electrical business: Monday money report, job tracker, send-a-job form.">
 <meta property="og:image" content="https://pocket-backup.netlify.app/brand/og-image-1200x630.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Figtree:wght@400;600&display=swap">
 <style>
-/* BRAND: swap these when the new logo/colours are chosen. Logo file is set once in the <header>. */
+/* BRAND: colours live here; logo is /demo/logo.svg, favicon /demo/favicon.svg. */
 :root{
-  --brand:#1d2440;      /* main brand colour (header, dark buttons) */
-  --brand-2:#ffd23f;    /* accent (primary button, small markers) */
-  --brand-2-ink:#1d2440;/* text on the accent */
-  --bg:#fff;--ink:#22262e;--muted:#5f6570;--line:#e3e5e8;--soft:#f6f7f8;
-  --accent:var(--brand-2);--navy:var(--brand);--slate:#9aa0aa;
-  --ok:#2f8a4f;--ok-bg:#e4f2e8;--warn:#9a6a00;--warn-bg:#fff4cc;--bad:#b9382f;--bad-bg:#f8e2df;
-  --f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--fh:"Barlow",system-ui,sans-serif;
+  --brand:#4f607a;      /* main colour: buttons, active tab (white text on it) */
+  --brand-2:#bfcada;    /* light accent: markers only, never for text */
+  --bg:#fff;--ink:#2b3648;--muted:#5b6980;--line:#dfe4ec;--soft:#f4f6f9;
+  --accent:var(--brand-2);--navy:var(--brand);--slate:#9aa5b6;
+  --ok:#3d7258;--ok-bg:#e8f0ec;--warn:#8a6420;--warn-bg:#f7f0e2;--bad:#a2463e;--bad-bg:#f6e6e4;
+  --f:"Figtree",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--fh:"Sora",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -50,7 +48,8 @@ p{margin:0}
 .strip{background:var(--soft);color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);text-align:center;padding:6px 12px}
 header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
 header .bar{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
-header img{height:34px;display:block}
+header img{height:30px;width:auto;display:block}
+@media(max-width:480px){header img{height:24px}}
 .biz{margin-left:auto;text-align:right;font-size:14px;line-height:1.3}
 .biz b{display:block;font-size:16px}
 .biz span{color:var(--muted)}
@@ -121,7 +120,7 @@ main{padding-top:32px}
 .tl li:before{content:"";position:absolute;left:9px;top:22px;bottom:0;width:2px;background:var(--line)}
 .tl li:last-child:before{display:none}
 .tl .m{position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:11px;display:grid;place-items:center}
-.tl .done .m{background:var(--ok);border-color:var(--ok);color:#fff}
+.tl .done .m{background:var(--brand);border-color:var(--brand);color:#fff}
 .tl .now .m{background:#fff;border-color:var(--brand);border-width:6px}
 .tl small{display:block;color:var(--muted);font-size:13px}
 .who{font-size:13px;margin-left:6px;color:var(--muted)}
@@ -154,7 +153,7 @@ textarea{min-height:64px}
 /* website */
 .site{border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .site .bb{background:var(--soft);padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
-.site .hero{background:#14324a;color:#fff;padding:28px 22px}
+.site .hero{background:var(--soft);color:var(--ink);padding:28px 22px;border-bottom:1px solid var(--line)}
 .site .hero h2{font-size:28px}
 .site .body{padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media(max-width:720px){.site .body{grid-template-columns:1fr}}
@@ -189,7 +188,7 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
 <div class="strip">Example only. Harbour Line Electrical is a made-up business and every name and number here is invented.</div>
 <header>
   <div class="in bar">
-    <a href="/" aria-label="Pocket Backup home"><img id="logo" src="/brand/pocket-backup-logo.svg" alt="Pocket Backup"></a>
+    <a href="/" aria-label="Pocket Backup home"><img id="logo" src="/demo/logo.svg" alt="Pocket Backup"></a>
     <div class="biz"><b>Harbour Line Electrical</b><span>2-person crew · Wynnum, Brisbane</span></div>
   </div>
 </header>
@@ -289,7 +288,7 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
   </div>
   <div class="site">
     <div class="bb">harbourline-electrical.com.au (example)</div>
-    <div class="hero"><h2>Solar, batteries and switchboards in Brisbane's bayside</h2><p style="margin-top:8px;color:#cfe0ee">Licensed local electricians. Same-week quotes.</p></div>
+    <div class="hero"><h2>Solar, batteries and switchboards in Brisbane's bayside</h2><p style="margin-top:8px;color:var(--muted)">Licensed local electricians. Same-week quotes.</p></div>
     <div class="body">
       <div>
         <h3>What we do</h3>
