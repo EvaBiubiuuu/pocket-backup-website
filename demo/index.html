@@ -3,102 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Demo: your back office, run by Pocket Backup</title>
-<meta name="description" content="A 3-minute clickable demo for electricians: your Monday money report, every job from approval to paid, and a phone form to send jobs in. Fictional business, made-up data.">
+<title>Pocket Backup app (demo)</title>
+<meta name="description" content="A clickable demo of the Pocket Backup app for electricians: send us admin work from your phone and see where every job and invoice is up to. Fictional business, made-up data.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/demo/manifest.webmanifest">
 <link rel="icon" href="/demo/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="Pocket Backup demo: your back office in 3 minutes">
-<meta property="og:description" content="Click through a fictional 2-person Brisbane electrical business: Monday money report, job tracker, send-a-job form.">
+<link rel="apple-touch-icon" href="/demo/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket Backup">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="Pocket Backup app demo for electricians">
+<meta property="og:description" content="Click through a fictional 2-person Brisbane electrical business: send us work, track jobs and invoices, see the Monday report.">
 <meta property="og:image" content="https://pocket-backup.netlify.app/brand/og-image-1200x630.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Figtree:wght@400;600&display=swap">
 <style>
-/* BRAND: colours live here; logo is /demo/logo.svg, favicon /demo/favicon.svg. */
+/* BRAND: colours live here; logo is /demo/logo.svg, icons /demo/favicon.svg + icon-*.png. */
 :root{
   --brand:#4f607a;      /* main colour: buttons, active tab (white text on it) */
   --brand-2:#bfcada;    /* light accent: markers only, never for text */
-  --bg:#fff;--ink:#2b3648;--muted:#5b6980;--line:#dfe4ec;--soft:#f4f6f9;
-  --accent:var(--brand-2);--navy:var(--brand);--slate:#9aa5b6;
-  --ok:#3d7258;--ok-bg:#e8f0ec;--warn:#8a6420;--warn-bg:#f7f0e2;--bad:#a2463e;--bad-bg:#f6e6e4;
+  --bg:#fff;--ink:#2b3648;--muted:#5b6980;--line:#dfe4ec;--soft:#f4f6f9;--slate:#9aa5b6;
+  --ok:#3d7258;--warn:#8a6420;--warn-bg:#f7f0e2;--bad:#a2463e;
   --f:"Figtree",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--fh:"Sora",system-ui,sans-serif;
+  --navh:0px;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;padding-bottom:200px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;padding-bottom:calc(190px + var(--navh))}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px var(--navy)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px;box-shadow:0 0 0 5px var(--brand)}
 .in{max-width:1040px;margin:0 auto;padding:0 16px}
 .eyebrow{font-size:14px;color:var(--muted)}
 h1,h2,h3{margin:0;line-height:1.2;font-weight:600;font-family:var(--fh)}
-h1{font-size:clamp(24px,3.4vw,30px)}
-h2{font-size:22px}
+h1{font-size:clamp(22px,3.4vw,30px)}
+h2{font-size:21px}
 h3{font-size:17px}
 p{margin:0}
 .muted{color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cfd3d8;background:#fff;border-radius:4px;padding:9px 14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--slate)}
 .btn.y{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.n{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn.sm{padding:5px 10px;font-size:14px}
 .btn[disabled]{opacity:.55;cursor:default}
+.link{color:var(--brand);text-decoration:underline;font-weight:600;font-size:14px;white-space:nowrap}
 
-/* demo strip + header */
 .strip{background:var(--soft);color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);text-align:center;padding:6px 12px}
-header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
-header .bar{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .bar{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
 header img{height:30px;width:auto;display:block}
-@media(max-width:480px){header img{height:24px}}
-.biz{margin-left:auto;text-align:right;font-size:14px;line-height:1.3}
-.biz b{display:block;font-size:16px}
-.biz span{color:var(--muted)}
-nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-nav .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav .in::-webkit-scrollbar{display:none}
-nav button{background:none;border:0;color:var(--muted);padding:12px 12px 10px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;white-space:nowrap}
-nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand)}
-nav button .dot{display:inline-block;color:var(--bad);font-size:13px;margin-left:4px}
-nav button .dot:before{content:"("}nav button .dot:after{content:")"}
+@media(max-width:480px){header img{height:22px}}
+.role{margin-left:auto;display:inline-flex;border:1px solid #cfd3d8;border-radius:4px;overflow:hidden;font-size:14px}
+.role button{background:#fff;border:0;padding:6px 10px;cursor:pointer;color:var(--muted);font-weight:600}
+.role button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.who-bar{font-size:14px;color:var(--muted);padding:10px 0 0}
+.who-bar b{color:var(--ink)}
 
-main{padding-top:32px}
-.view{display:none}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav.tabs .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:none;border:0;color:var(--muted);padding:12px 12px 10px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
+nav.tabs button svg{width:18px;height:18px;flex:none}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand)}
+.dot{color:var(--bad);font-size:13px}
+.dot:empty{display:none}
+.dot:before{content:"("}.dot:after{content:")"}
+@media(max-width:720px){
+  :root{--navh:64px}
+  nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  nav.tabs .in{padding:0;gap:0}
+  nav.tabs button{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:8px 2px;border-bottom:0;border-top:3px solid transparent;position:relative;min-width:0}
+  nav.tabs button svg{width:22px;height:22px}
+  nav.tabs button[aria-selected="true"]{border-top-color:var(--brand)}
+  .dot{position:absolute;top:4px;left:calc(50% + 8px);background:var(--bad);color:#fff;border-radius:9px;min-width:17px;height:17px;line-height:17px;font-size:11px;padding:0 4px}
+  .dot:before,.dot:after{content:none}
+}
+
+main{padding-top:4px}
+.view{display:none;padding-top:20px}
 .view.on{display:block}
 .head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .card{border:1px solid var(--line);border-radius:6px;background:#fff;padding:18px}
 .grid{display:grid;gap:14px}
-.g3{grid-template-columns:repeat(3,1fr)}
-.g2{grid-template-columns:1.2fr 1fr}
-@media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
-.kpi .v{font-size:30px;font-weight:600;line-height:1.1;margin-top:4px}
-.kpi .s{font-size:14px;color:var(--muted)}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.g2{grid-template-columns:minmax(0,1fr)}}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;color:var(--muted)}
-.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.p-ok{color:var(--ok)}
-.p-warn{color:var(--warn)}
-.p-bad{color:var(--bad)}
-.p-info{color:var(--muted)}
-.p-info:before{background:#b8bdc4}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#b8bdc4;flex:none}
+.p-ok{color:var(--ok)}.p-ok:before{background:var(--ok)}
+.p-warn{color:var(--warn)}.p-warn:before{background:var(--warn)}
+.p-bad{color:var(--bad)}.p-bad:before{background:var(--bad)}
+.p-brand{color:var(--brand)}.p-brand:before{background:var(--brand)}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li{border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
-.list .grow{flex:1;min-width:0}
-.list small{display:block;color:var(--muted);font-size:13px}
-.tick{width:20px;height:20px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:inline-grid;place-items:center;font-size:12px;flex:none}
+.row{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;text-align:left;padding:12px 0;cursor:pointer}
+.row .grow{flex:1;min-width:0}
+.row small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .chev{color:var(--slate);font-size:20px;line-height:1}
+.sum{display:flex;gap:28px;flex-wrap:wrap}
+.sum div b{display:block;font-family:var(--fh);font-size:26px;font-weight:600;line-height:1.2}
+.sum div span{font-size:14px;color:var(--muted)}
 
-/* report */
-.mail{max-width:640px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.mail{border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .mail .mh{background:var(--soft);padding:12px 18px;font-size:14px;border-bottom:1px solid var(--line)}
-.mail .mb{padding:20px 18px}
-.mail table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:15px}
+.mail .mb{padding:18px}
+.mail table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
 .mail td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.mail td.r{text-align:right;font-weight:700;white-space:nowrap}
-.big{font-size:34px;font-weight:600;line-height:1.1;font-family:var(--fh)}
-.sect{margin-top:18px}
+.mail td.r{text-align:right;font-weight:600;white-space:nowrap}
+.big{font-size:32px;font-weight:600;line-height:1.1;font-family:var(--fh)}
+.sect{margin-top:16px}
 .sect h3{margin-bottom:6px}
 .sect ul{margin:0;padding-left:18px}
 
-/* board */
 .board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
 .col{background:var(--soft);border-radius:6px;padding:10px;min-height:120px}
 .col h3{font-size:14px;font-family:var(--f);font-weight:600;color:var(--muted);margin:2px 2px 8px;display:flex;justify-content:space-between}
@@ -107,42 +125,45 @@ main{padding-top:32px}
 .job b{display:block;font-size:15px}
 .job span{display:block;font-size:13px;color:var(--muted)}
 .job .pill{margin-top:6px;display:flex}
-.job.flash{animation:fl 1.6s ease 2}
-@keyframes fl{50%{border-color:var(--brand)}}
 
-/* drawer */
-.scrim{position:fixed;inset:0;background:rgba(29,36,64,.35);z-index:40;display:none}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:41;overflow:auto;padding:22px;box-shadow:-8px 0 30px rgba(0,0,0,.15);transform:translateX(105%);transition:transform .25s}
-.drawer.on{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(43,54,72,.3);z-index:40;display:none}
 .scrim.on{display:block}
-.tl{list-style:none;padding:0;margin:16px 0 0;position:relative}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:41;overflow:auto;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:-8px 0 30px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s}
+.drawer.on{transform:none}
+.tl{list-style:none;padding:0;margin:16px 0 0}
 .tl li{position:relative;padding:0 0 16px 30px}
 .tl li:before{content:"";position:absolute;left:9px;top:22px;bottom:0;width:2px;background:var(--line)}
 .tl li:last-child:before{display:none}
 .tl .m{position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:11px;display:grid;place-items:center}
 .tl .done .m{background:var(--brand);border-color:var(--brand);color:#fff}
-.tl .now .m{background:#fff;border-color:var(--brand);border-width:6px}
+.tl .now .m{border-color:var(--brand);border-width:6px}
 .tl small{display:block;color:var(--muted);font-size:13px}
 .who{font-size:13px;margin-left:6px;color:var(--muted)}
 .who:before{content:"· "}
 .who.you{color:var(--ink);font-weight:600}
+.msgs{display:grid;gap:8px;margin-top:14px}
+.msg{background:var(--soft);border-radius:10px 10px 10px 2px;padding:9px 12px;font-size:15px;max-width:90%;justify-self:start}
+.msg.me{justify-self:end;background:#e9edf3;border-radius:10px 10px 2px 10px}
+.msg small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
 
-/* phone */
-.phone-wrap{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:28px;align-items:start}
-@media(max-width:820px){.phone-wrap{grid-template-columns:1fr}}
-.phone{border:1px solid #cfd3d8;border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:18px 16px 22px;background:#fff;max-width:360px}
-.phone .notch{width:90px;height:6px;border-radius:3px;background:var(--line);margin:-6px auto 14px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;border:1px solid #c9cde0;border-radius:6px;padding:10px;background:#fff}
+input,select,textarea{width:100%;border:1px solid #c9cfd8;border-radius:4px;padding:10px;background:#fff}
 textarea{min-height:64px}
 .photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.ph{width:56px;height:56px;border-radius:6px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--muted);text-align:center;line-height:1.1;padding:2px}
+.ph{width:56px;height:56px;border-radius:4px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--muted);text-align:center;line-height:1.1;padding:2px}
 .chk{list-style:none;padding:0;margin:10px 0 0}
-.chk li{display:flex;gap:8px;padding:5px 0;font-size:15px}
+.chk li{display:flex;gap:8px;padding:4px 0;font-size:15px}
 .chk .x{color:var(--bad);font-weight:700;flex:none;width:20px;text-align:center}
 .chk .ok{color:var(--ok);font-weight:700;flex:none;width:20px;text-align:center}
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){.svc{grid-template-columns:1fr 1fr}}
+.svc label{margin:0;font-weight:600;border:1px solid #c9cfd8;border-radius:4px;padding:10px;cursor:pointer;font-size:14px;line-height:1.3}
+.svc input{position:absolute;opacity:0;width:1px;height:1px}
+.svc input:checked+label{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--soft)}
+.svc input:focus-visible+label{outline:2px solid var(--brand-2);outline-offset:2px}
+.ask-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.ask-wrap{grid-template-columns:1fr}}
 
-/* invoices */
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
 .tbl th{font-size:13px;font-weight:600;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 .tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -150,178 +171,179 @@ textarea{min-height:64px}
 @media(max-width:640px){.tbl .hide-s,.tbl thead{display:none}.tbl tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.tbl td{border:0;padding:0}.tbl td.r{text-align:right}.tbl tr td:nth-child(4){grid-column:1}.tbl tr td:nth-child(5){grid-column:2;grid-row:2}}
 .sms{background:var(--soft);border-radius:12px 12px 12px 2px;padding:10px 12px;font-size:14px;margin-top:8px;max-width:420px}
 
-/* website */
 .site{border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .site .bb{background:var(--soft);padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
-.site .hero{background:var(--soft);color:var(--ink);padding:28px 22px;border-bottom:1px solid var(--line)}
-.site .hero h2{font-size:28px}
-.site .body{padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.site .hero{background:var(--soft);padding:24px 20px;border-bottom:1px solid var(--line)}
+.site .hero h2{font-size:24px}
+.site .body{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:720px){.site .body{grid-template-columns:1fr}}
+.subtabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.subtabs button{border:1px solid #cfd3d8;background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.subtabs button[aria-pressed="true"]{border-color:var(--brand);color:var(--ink);box-shadow:inset 0 0 0 1px var(--brand)}
 
-/* how it's built note */
-.note{border-top:1px solid var(--line);padding:18px 0 0;font-size:15px;color:var(--muted)}
+.note{border-top:1px solid var(--line);padding:18px 0 0;font-size:15px;color:var(--muted);margin-top:30px}
 .note b{color:var(--ink)}
-
-/* tour */
-.tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#fff;color:var(--ink);border:1px solid #cfd3d8;border-radius:8px;padding:14px 16px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.12)}
-.tour .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tour .steps{display:flex;gap:4px}
-.tour .steps{font-size:13px;color:var(--muted)}
-.tour h3{margin:8px 0 4px;font-size:18px}
+.tour{position:fixed;left:50%;bottom:calc(14px + var(--navh) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#fff;border:1px solid #cfd3d8;border-radius:8px;padding:14px 16px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.tour .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.tour h3{margin:6px 0 4px;font-size:17px}
 .tour p{color:var(--muted);font-size:15px}
-.tour .act{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+.tour .act{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 .tour .x{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px}
-.tour.min{width:auto;padding:10px 14px}
+.tour.min{width:auto;padding:8px 12px}
 .tour.min .body{display:none}
 .hl{outline:1px dashed var(--slate);outline-offset:6px}
-
-.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:4px;z-index:60;transition:transform .25s;max-width:calc(100% - 24px)}
+.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-120px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:4px;z-index:60;transition:transform .25s;max-width:calc(100% - 24px)}
 .toast.on{transform:translate(-50%,0)}
-
-.cta{border:1px solid var(--line);border-radius:6px;padding:24px 22px;margin-top:28px}
+.cta{border:1px solid var(--line);border-radius:6px;padding:22px 20px;margin-top:24px}
 .cta p{color:var(--muted);margin-top:8px;max-width:60ch}
-.cta .btn{margin-top:16px}
-footer{font-size:13px;color:var(--muted);padding:26px 0}
+.cta .btn{margin-top:14px}
+footer{font-size:13px;color:var(--muted);padding:24px 16px}
 </style>
 </head>
 <body>
 <div class="strip">Example only. Harbour Line Electrical is a made-up business and every name and number here is invented.</div>
 <header>
   <div class="in bar">
-    <a href="/" aria-label="Pocket Backup home"><img id="logo" src="/demo/logo.svg" alt="Pocket Backup"></a>
-    <div class="biz"><b>Harbour Line Electrical</b><span>2-person crew · Wynnum, Brisbane</span></div>
+    <a href="/" aria-label="Pocket Backup home"><img src="/demo/logo.svg" alt="Pocket Backup"></a>
+    <div class="role" role="group" aria-label="Whose view">
+      <button type="button" data-role="sparky" aria-pressed="true">Electrician</button>
+      <button type="button" data-role="desk" aria-pressed="false">Pocket Backup</button>
+    </div>
   </div>
 </header>
-<nav aria-label="Demo sections">
+
+<!-- ============ ELECTRICIAN APP ============ -->
+<div id="app-sparky">
+<nav class="tabs" aria-label="App sections">
   <div class="in" role="tablist">
-    <button role="tab" data-v="report" aria-selected="true">Monday report</button>
-    <button role="tab" data-v="jobs" aria-selected="false">Jobs <span class="dot" id="nav-jobs"></span></button>
-    <button role="tab" data-v="send" aria-selected="false">Send a job</button>
-    <button role="tab" data-v="money" aria-selected="false">Invoices <span class="dot" id="nav-over"></span></button>
-    <button role="tab" data-v="site" aria-selected="false">Your website</button>
+    <button role="tab" data-v="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home<span class="dot" id="nav-home"></span></button>
+    <button role="tab" data-v="jobs" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>Jobs<span class="dot" id="nav-jobs"></span></button>
+    <button role="tab" data-v="ask" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ask us</button>
+    <button role="tab" data-v="money" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Invoices<span class="dot" id="nav-over"></span></button>
+    <button role="tab" data-v="more" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Services</button>
   </div>
 </nav>
-
 <main class="in">
+  <p class="who-bar">Signed in as <b>Dan, Harbour Line Electrical</b> · 2-person crew, Wynnum</p>
 
-<!-- MONDAY REPORT -->
-<section class="view on" id="v-report" aria-labelledby="h-report">
-  <div class="head">
-    <div><h1 id="h-report">Monday report</h1><p class="eyebrow" style="margin-top:4px">An email we send you each Monday morning.</p></div>
-  </div>
-  <div class="mail" id="mail">
-    <div class="mh"><b>From:</b> Pocket Backup &nbsp;·&nbsp; <b>To:</b> Dan, Harbour Line Electrical<br><b>Subject:</b> Monday money report · <span id="rep-date"></span></div>
-    <div class="mb">
-      <span class="eyebrow">Still to come in</span>
-      <div class="big" id="rep-total"></div>
-      <p class="muted" id="rep-sub" style="margin-top:6px"></p>
-      <table id="rep-table"></table>
-      <div class="sect"><h3>Things we need from you</h3><ul id="rep-you"></ul></div>
-      <div class="sect"><h3>What we did last week</h3><ul id="rep-done"></ul></div>
-      <div class="sect"><h3>Coming up</h3><ul id="rep-next"></ul></div>
-      <p class="muted" style="margin-top:18px;font-size:14px">Questions? Just reply to this email.</p>
+  <section class="view on" id="v-home" aria-labelledby="h-home">
+    <div class="head"><h1 id="h-home">Home</h1></div>
+    <div class="grid g2">
+      <div class="card" id="req-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Your requests</h2><button class="btn y sm" type="button" data-go="ask">Ask us</button></div>
+        <ul class="list" id="req-list" style="margin-top:6px"></ul>
+      </div>
+      <div class="mail" id="mail">
+        <div class="mh"><b>Monday report</b> · <span id="rep-date"></span><br><span class="muted">We also email this to you each Monday morning.</span></div>
+        <div class="mb">
+          <span class="eyebrow">Still to come in</span>
+          <div class="big" id="rep-total"></div>
+          <p class="muted" id="rep-sub" style="margin-top:6px"></p>
+          <table id="rep-table"></table>
+          <div class="sect"><h3>Things we need from you</h3><ul id="rep-you"></ul></div>
+          <div class="sect"><h3>What we did last week</h3><ul id="rep-done"></ul></div>
+          <div class="sect"><h3>Coming up</h3><ul id="rep-next"></ul></div>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- JOBS -->
-<section class="view" id="v-jobs" aria-labelledby="h-jobs">
-  <div class="head">
-    <div><h1 id="h-jobs">Jobs</h1><p class="eyebrow" style="margin-top:4px">Each column is a stage, from first enquiry to paid.</p></div>
-    <p class="muted" style="max-width:40ch">Click a job to see its steps and who is handling each one.</p>
-  </div>
-  <div class="board" id="board"></div>
-</section>
+  <section class="view" id="v-jobs" aria-labelledby="h-jobs">
+    <div class="head"><div><h1 id="h-jobs">Jobs</h1><p class="eyebrow" style="margin-top:4px">Each column is a stage, from first enquiry to paid. Click a job to see who is handling each step.</p></div></div>
+    <div class="board" id="board"></div>
+  </section>
 
-<!-- SEND A JOB -->
-<section class="view" id="v-send" aria-labelledby="h-send">
-  <div class="head">
-    <div><h1 id="h-send">Send a job</h1><p class="eyebrow" style="margin-top:4px">A short form you can fill in on your phone.</p></div>
-  </div>
-  <div class="phone-wrap">
-    <div class="phone" id="phone">
-      <div class="notch"></div>
-      <form id="f-job" novalidate>
-        <h3>New job</h3>
-        <label for="j-name">Customer name</label>
-        <input id="j-name" value="Olivia Martin" autocomplete="off">
-        <label for="j-sub">Suburb</label>
-        <input id="j-sub" value="Tingalpa" autocomplete="off">
-        <label for="j-type">Job type</label>
-        <select id="j-type">
-          <option>Solar + battery</option><option>Solar</option><option>Battery only</option><option>EV charger</option><option>Switchboard upgrade</option>
-        </select>
-        <label for="j-date">Install date</label>
-        <input id="j-date" type="date">
-        <label>Photos (switchboard, meter, roof)</label>
-        <button type="button" class="btn sm" id="add-photo">+ Add photo</button>
-        <div class="photos" id="photos"></div>
-        <label for="j-note">Anything else? <span class="muted" style="font-weight:400">(optional)</span></label>
-        <textarea id="j-note" placeholder="e.g. customer wants 13 kWh battery, old meter box"></textarea>
+  <section class="view" id="v-ask" aria-labelledby="h-ask">
+    <div class="head"><div><h1 id="h-ask">Ask us</h1><p class="eyebrow" style="margin-top:4px">Pick what you need, add the details, and we take it from there.</p></div></div>
+    <div class="ask-wrap">
+      <form id="f-ask" class="card" novalidate>
+        <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px;padding:0">What do you need?</legend>
+        <div class="svc" id="svc"></div></fieldset>
+        <div data-for="job">
+          <label for="a-name">Customer name</label><input id="a-name" value="Olivia Martin" autocomplete="off">
+          <label for="a-sub">Suburb</label><input id="a-sub" value="Tingalpa" autocomplete="off">
+          <label for="a-type">Job type</label>
+          <select id="a-type"><option>Solar + battery</option><option>Solar</option><option>Battery only</option><option>EV charger</option><option>Switchboard upgrade</option></select>
+        </div>
+        <div data-for="install">
+          <label for="a-date">Install date</label><input id="a-date" type="date">
+          <label>Photos (switchboard, meter, roof)</label>
+          <button type="button" class="btn sm" id="add-photo">+ Add photo</button>
+          <div class="photos" id="photos"></div>
+        </div>
+        <label for="a-note" id="a-note-l">Anything else?</label>
+        <textarea id="a-note"></textarea>
         <button class="btn y" style="width:100%;margin-top:14px" type="submit">Send to Pocket Backup</button>
       </form>
+      <div class="card" id="ask-result"></div>
     </div>
-    <div>
-      <div class="card" id="send-result">
-        <h3>What happens next</h3>
-        <p class="muted" style="margin-top:6px">After you send a job, we check it and let you know if anything is missing.</p>
+  </section>
+
+  <section class="view" id="v-money" aria-labelledby="h-money">
+    <div class="head"><div><h1 id="h-money">Invoices</h1><p class="eyebrow" style="margin-top:4px">We send invoices when a job is finished and follow up on late payments.</p></div></div>
+    <div class="card"><table class="tbl" id="inv"></table></div>
+    <div id="chase-out"></div>
+  </section>
+
+  <section class="view" id="v-more" aria-labelledby="h-more">
+    <div class="head"><div><h1 id="h-more">Services</h1><p class="eyebrow" style="margin-top:4px">Everything you can ask us for, with examples.</p></div></div>
+    <ul class="list card" id="svc-list" style="padding:4px 18px"></ul>
+    <h2 style="margin:28px 0 10px">Examples</h2>
+    <div class="subtabs" role="group" aria-label="Example"><button type="button" data-ex="site" aria-pressed="true">Website</button><button type="button" data-ex="crm" aria-pressed="false">Customer follow-up (CRM)</button></div>
+    <div id="ex-site">
+      <p class="muted" style="margin-bottom:10px">A simple website for your business. Quote requests from it go into your customer list and your jobs. Try the form.</p>
+      <div class="site">
+        <div class="bb">harbourline-electrical.com.au (example)</div>
+        <div class="hero"><h2>Solar, batteries and switchboards in Brisbane's bayside</h2><p style="margin-top:8px" class="muted">Licensed local electricians. Same-week quotes.</p></div>
+        <div class="body">
+          <div><h3>What we do</h3><ul style="margin:8px 0 0;padding-left:18px"><li>Solar and battery installs</li><li>EV chargers</li><li>Switchboard upgrades</li><li>Fault finding</li></ul></div>
+          <form id="f-quote" class="card" novalidate>
+            <h3>Get a quote</h3>
+            <label for="q-name">Your name</label><input id="q-name" value="Ben Harris" autocomplete="off">
+            <label for="q-sub">Suburb</label><input id="q-sub" value="Morningside" autocomplete="off">
+            <label for="q-what">What do you need?</label>
+            <select id="q-what"><option>Battery</option><option>Solar</option><option>EV charger</option><option>Switchboard upgrade</option></select>
+            <button class="btn y" style="width:100%;margin-top:14px" type="submit">Request a quote</button>
+          </form>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- INVOICES -->
-<section class="view" id="v-money" aria-labelledby="h-money">
-  <div class="head">
-    <div><h1 id="h-money">Invoices</h1></div>
-    <p class="muted" style="max-width:42ch">We send invoices when a job is finished and follow up on late payments.</p>
-  </div>
-  <div class="card"><table class="tbl" id="inv"></table></div>
-  <div id="chase-out"></div>
-</section>
-
-<!-- WEBSITE -->
-<section class="view" id="v-site" aria-labelledby="h-site">
-  <div class="head">
-    <div><h1 id="h-site">Website (optional)</h1></div>
-    <p class="muted" style="max-width:42ch">If you want one, we can set up a simple website. Quote requests from it are added to your jobs list.</p>
-  </div>
-  <div class="site">
-    <div class="bb">harbourline-electrical.com.au (example)</div>
-    <div class="hero"><h2>Solar, batteries and switchboards in Brisbane's bayside</h2><p style="margin-top:8px;color:var(--muted)">Licensed local electricians. Same-week quotes.</p></div>
-    <div class="body">
-      <div>
-        <h3>What we do</h3>
-        <ul style="margin:8px 0 0;padding-left:18px"><li>Solar and battery installs</li><li>EV chargers</li><li>Switchboard upgrades</li><li>Fault finding</li></ul>
-      </div>
-      <form id="f-quote" class="card" novalidate>
-        <h3>Get a quote</h3>
-        <label for="q-name">Your name</label><input id="q-name" value="Ben Harris" autocomplete="off">
-        <label for="q-sub">Suburb</label><input id="q-sub" value="Morningside" autocomplete="off">
-        <label for="q-what">What do you need?</label>
-        <select id="q-what"><option>Battery</option><option>Solar</option><option>EV charger</option><option>Switchboard upgrade</option></select>
-        <button class="btn n" style="width:100%;margin-top:14px" type="submit">Request a quote</button>
-      </form>
+    <div id="ex-crm" hidden>
+      <p class="muted" style="margin-bottom:10px">Every enquiry and quote in one list with the next follow-up date, so no quote is forgotten. We set this up in a job app such as ServiceM8 or Tradify and keep it up to date for you.</p>
+      <div class="card"><table class="tbl" id="crm"></table></div>
     </div>
+  </section>
+
+  <div class="note"><b>Do I have to change my software?</b> No. This app is where you send us work and see where it's up to. Your jobs, customers and invoices stay in tools you may already use, such as ServiceM8 or Tradify and Xero, under your own logins and bank details.</div>
+
+  <div class="cta" id="cta">
+    <h2>Want to see this with your own jobs?</h2>
+    <p>Email us your last 5 jobs (customer, job type, install date and where each one is up to). We'll send back your Monday report, free and with no obligation.</p>
+    <a class="btn y" id="cta-btn" href="mailto:qld.pocketbackup@gmail.com?subject=My%20last%205%20jobs%20for%20a%20free%20Monday%20report&body=Hi%20Pocket%20Backup%2C%0A%0AHere%20are%20my%20last%205%20jobs%3A%0A%0A1.%20Customer%20%2F%20suburb%20%2F%20job%20type%20%2F%20install%20date%20%2F%20where%20it%27s%20up%20to%0A2.%0A3.%0A4.%0A5.%0A%0AMy%20name%20and%20business%3A%0A">Email us your last 5 jobs</a>
   </div>
-</section>
-
-<div class="note" style="margin-top:30px"><b>Is this new software?</b> No. We set this up in tools you may already use, such as ServiceM8 or Tradify for jobs and Xero for invoices, and then do the admin for you. You keep your own logins and bank details.</div>
-
-<div class="cta" id="cta">
-  <h2>Want to see this with your own jobs?</h2>
-  <p>Email us your last 5 jobs (customer, job type, install date and where each one is up to). We'll send back your Monday report, free and with no obligation.</p>
-  <a class="btn y" id="cta-btn" href="mailto:qld.pocketbackup@gmail.com?subject=My%20last%205%20jobs%20for%20a%20free%20Monday%20report&body=Hi%20Pocket%20Backup%2C%0A%0AHere%20are%20my%20last%205%20jobs%3A%0A%0A1.%20Customer%20%2F%20suburb%20%2F%20job%20type%20%2F%20install%20date%20%2F%20where%20it%27s%20up%20to%0A2.%0A3.%0A4.%0A5.%0A%0AMy%20name%20and%20business%3A%0A">Email us your last 5 jobs</a>
+</main>
 </div>
 
-<footer>Pocket Backup · Admin help when you need it. No hiring required. · <a href="/">pocket-backup.netlify.app</a> · <button class="btn sm" id="reset" type="button">Reset demo</button></footer>
+<!-- ============ POCKET BACKUP DESK ============ -->
+<div id="app-desk" hidden>
+<main class="in">
+  <p class="who-bar">Signed in as <b>Pocket Backup</b> · what we see when an electrician sends work</p>
+  <div class="head" style="margin-top:18px"><div><h1>Requests</h1><p class="eyebrow" style="margin-top:4px">Open a request to start it, ask the electrician for something, or mark it done. The electrician's side updates straight away, also in another tab on this device.</p></div></div>
+  <div class="card sum" id="desk-sum"></div>
+  <div class="card" style="margin-top:14px"><table class="tbl" id="desk-tbl"></table></div>
 </main>
+</div>
+
+<footer class="in" id="foot">
+  <p id="install-box"><b style="color:var(--ink)">Use it like an app on your phone.</b> <span id="install-hint">On iPhone, tap Share and then Add to Home Screen. On Android, open the browser menu and tap Install app.</span> <button class="btn sm" id="install-btn" type="button" hidden>Install app</button></p>
+  <p style="margin-top:12px">Pocket Backup · Admin help when you need it. No hiring required. · <button class="btn sm" id="reset" type="button">Reset demo</button></p>
+</footer>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Job details" aria-hidden="true"></aside>
+<aside class="drawer" id="drawer" aria-label="Details" aria-hidden="true"></aside>
 
 <div class="tour" id="tour" role="region" aria-label="Demo tour">
-  <div class="top"><div class="steps" id="tsteps"></div><button class="x" id="tmin" type="button">Hide tour</button></div>
+  <div class="top"><span id="tsteps"></span><button class="x" id="tmin" type="button">Hide tour</button></div>
   <div class="body">
     <h3 id="tt"></h3><p id="tp"></p>
     <div class="act"><button class="btn" id="tback" type="button">Back</button><button class="btn y" id="tnext" type="button">Next</button></div>
@@ -334,13 +356,23 @@ footer{font-size:13px;color:var(--muted);padding:26px 0}
 "use strict";
 var DAY=864e5, now=new Date(); now.setHours(9,0,0,0);
 function d(off){return new Date(now.getTime()+off*DAY)}
-function fmt(dt){return dt.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})}
+function fmt(dt){return new Date(dt).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})}
 function money(n){return "A$"+Math.round(n).toLocaleString("en-AU")}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
+function first(n){return String(n).split(" ")[0]}
 
+/* Services offered (assumed from Pocket Backup's current scope) */
+var SERVICES=[
+  {k:"grid",n:"Grid application",s:"Energex or Ergon pre-approval and completion paperwork",job:1,install:1},
+  {k:"stc",n:"STC paperwork",s:"Check and lodge the small-scale certificate paperwork",job:1,install:1},
+  {k:"quote",n:"Quote or proposal",s:"A tidy quote or system proposal for your customer",job:1},
+  {k:"invoice",n:"Invoice and follow-up",s:"Send an invoice and follow up late payment"},
+  {k:"website",n:"Website",s:"A simple site with a quote form that feeds your jobs"},
+  {k:"crm",n:"Customer follow-up (CRM)",s:"Your customer list set up in ServiceM8 or Tradify and kept current"}
+];
+function svc(k){return SERVICES.find(function(s){return s.k===k})}
 var STAGES=["Enquiry","Grid approval","Install","Meter & grid","Rebates (STCs)","Invoice","Paid"];
-// each stage's tasks: [text, owner]  owner: pb | you | ext
 var TASKS=[
   [["Enquiry logged, customer called back","pb"],["Quote sent","you"]],
   [["Pre-approval lodged with Energex","pb"],["Approval received","ext"]],
@@ -350,184 +382,261 @@ var TASKS=[
   [["Final invoice sent to customer","pb"]],
   [["Paid","ext"]]
 ];
-var SEED=[
-  {id:"J-1044",name:"Ben Harris",sub:"Morningside",type:"Battery",value:0,stage:0,step:0,src:"Website",days:-1},
-  {id:"J-1041",name:"Sarah Nguyen",sub:"Carindale",type:"6.6 kW solar + 10 kWh battery",value:16900,stage:1,step:1,days:-3},
-  {id:"J-1038",name:"Tom & Priya Walsh",sub:"Wynnum",type:"13 kWh battery retrofit",value:11400,stage:2,step:1,need:"Switchboard photo after install",days:-6},
-  {id:"J-1036",name:"Bayside Cafe",sub:"Manly",type:"15 kW solar (business)",value:18200,stage:3,step:1,days:-12},
-  {id:"J-1033",name:"Mark Davies",sub:"Capalaba",type:"10 kW solar",value:9800,stage:4,step:1,days:-15},
-  {id:"J-1031",name:"Aisha Rahman",sub:"Wakerley",type:"Switchboard upgrade",value:2350,stage:5,step:1,inv:-4,days:-18},
-  {id:"J-1030",name:"Lee Chen",sub:"Bulimba",type:"EV charger",value:1890,stage:5,step:1,inv:-21,days:-28},
-  {id:"J-1027",name:"Grace O'Brien",sub:"Cleveland",type:"6.6 kW solar",value:7400,stage:5,step:1,inv:-16,days:-30},
-  {id:"J-1029",name:"Kate Morris",sub:"Birkdale",type:"10 kWh battery",value:10200,stage:6,step:1,inv:-12,paid:-2,days:-26}
-];
-var jobs, chased, photoCount;
-function reset(){jobs=JSON.parse(JSON.stringify(SEED)); chased={}; photoCount=0; $("photos").innerHTML=""; $("chase-out").innerHTML="";
-  $("send-result").innerHTML='<h3>What happens next</h3><p class="muted" style="margin-top:6px">Fill in the form and press send. We check it straight away and tell you only what is missing, so you don\'t get a job knocked back weeks later.</p>';
-  $("j-date").value=d(5).toISOString().slice(0,10); renderAll();}
+function seed(){return {
+  jobs:[
+    {id:"J-1044",name:"Ben Harris",sub:"Morningside",type:"Battery",value:0,stage:0,step:0,src:"Website"},
+    {id:"J-1041",name:"Sarah Nguyen",sub:"Carindale",type:"6.6 kW solar + 10 kWh battery",value:16900,stage:1,step:1},
+    {id:"J-1038",name:"Tom & Priya Walsh",sub:"Wynnum",type:"13 kWh battery retrofit",value:11400,stage:2,step:1,need:"Switchboard photo after install"},
+    {id:"J-1036",name:"Bayside Cafe",sub:"Manly",type:"15 kW solar (business)",value:18200,stage:3,step:1},
+    {id:"J-1033",name:"Mark Davies",sub:"Capalaba",type:"10 kW solar",value:9800,stage:4,step:1},
+    {id:"J-1031",name:"Aisha Rahman",sub:"Wakerley",type:"Switchboard upgrade",value:2350,stage:5,step:1,inv:-4},
+    {id:"J-1030",name:"Lee Chen",sub:"Bulimba",type:"EV charger",value:1890,stage:5,step:1,inv:-21},
+    {id:"J-1027",name:"Grace O'Brien",sub:"Cleveland",type:"6.6 kW solar",value:7400,stage:5,step:1,inv:-16},
+    {id:"J-1029",name:"Kate Morris",sub:"Birkdale",type:"10 kWh battery",value:10200,stage:6,step:1,inv:-12,paid:-2}
+  ],
+  reqs:[
+    {id:"R-203",svc:"quote",cust:"Ben Harris",sub:"Morningside",status:"wait",t:-1,msgs:[{f:"you",x:"Can you do a quote for Ben? He wants a battery.",t:-1},{f:"pb",x:"Happy to. Which battery do you want to quote, and roughly what price per kWh installed?",t:-1}]},
+    {id:"R-201",svc:"grid",cust:"Sarah Nguyen",sub:"Carindale",status:"prog",t:-3,msgs:[{f:"you",x:"New solar and battery job for Sarah.",t:-3},{f:"pb",x:"Pre-approval lodged with Energex. We'll tell you as soon as it's approved.",t:-2}]},
+    {id:"R-198",svc:"stc",cust:"Mark Davies",sub:"Capalaba",status:"done",t:-8,msgs:[{f:"you",x:"Install done, photos attached.",t:-8},{f:"pb",x:"STC paperwork checked and lodged. Payment usually follows in about a week.",t:-6}]}
+  ],
+  leads:[
+    {name:"Ben Harris",sub:"Morningside",what:"Battery",stage:"New enquiry",last:-1,next:0},
+    {name:"Jess Taylor",sub:"Manly West",what:"6.6 kW solar",stage:"Quote sent",last:-6,next:-1},
+    {name:"Ravi Patel",sub:"Wynnum West",what:"EV charger",stage:"Quote sent",last:-3,next:2},
+    {name:"Coral St Bakery",sub:"Lota",what:"10 kW solar",stage:"Site visit booked",last:-2,next:3},
+    {name:"Sarah Nguyen",sub:"Carindale",what:"Solar + battery",stage:"Won",last:-3,next:null},
+    {name:"Pete Lawson",sub:"Hemmant",what:"Switchboard",stage:"Lost (price)",last:-20,next:null}
+  ],
+  chased:{}, n:{req:204,job:1045}
+}}
+var KEY="pb-demo-1", S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null} if(!S||!S.jobs) S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+window.addEventListener("storage",function(e){if(e.key===KEY){load();renderAll();reopen()}});
 
-function statusPill(j){
+var RS={new:["Sent","p-brand"],prog:["In progress",""],wait:["Waiting on you","p-warn"],done:["Done","p-ok"]};
+var RSD={new:["New","p-brand"],prog:["In progress",""],wait:["Waiting on electrician","p-warn"],done:["Done","p-ok"]};
+function rpill(r,desk){var m=(desk?RSD:RS)[r.status]; return '<span class="pill '+m[1]+'">'+m[0]+'</span>'}
+function jpill(j){
   if(j.need) return '<span class="pill p-warn">Needs you</span>';
   if(j.stage===6) return '<span class="pill p-ok">Paid</span>';
-  if(j.stage===5){var age=-j.inv; if(age>14) return '<span class="pill p-bad">Overdue '+(age-14)+' days</span>'; return '<span class="pill p-info">Due in '+(14-age)+' days</span>'}
-  if(j.stage===0) return '<span class="pill p-info">New · '+esc(j.src||"Phone")+'</span>';
+  if(j.stage===5){var age=-j.inv; return age>14?'<span class="pill p-bad">Overdue '+(age-14)+' days</span>':'<span class="pill">Due in '+(14-age)+' days</span>'}
+  if(j.stage===0) return '<span class="pill">New · '+esc(j.src||"App")+'</span>';
   var t=TASKS[j.stage][Math.min(j.step,TASKS[j.stage].length-1)];
-  return t[1]==="ext"?'<span class="pill p-info">Waiting on '+(j.stage===1?"Energex":j.stage===3?"retailer":"STC agent")+'</span>':'<span class="pill p-info">With us</span>';
+  return t[1]==="ext"?'<span class="pill">Waiting on '+(j.stage===1?"Energex":j.stage===3?"retailer":"STC agent")+'</span>':'<span class="pill">With us</span>';
 }
 
-function renderBoard(){
-  var h="";
-  STAGES.forEach(function(s,i){
-    var list=jobs.filter(function(j){return j.stage===i});
-    h+='<div class="col"><h3><span>'+s+'</span><span>'+list.length+'</span></h3>';
-    list.forEach(function(j){h+='<button class="job" data-id="'+j.id+'" type="button"><b>'+esc(j.name)+'</b><span>'+esc(j.sub)+' · '+esc(j.type)+'</span>'+statusPill(j)+'</button>'});
-    h+='</div>';
-  });
-  $("board").innerHTML=h;
-  $("nav-jobs").textContent=jobs.filter(function(j){return j.need}).length||"";
-  if(!$("nav-jobs").textContent) $("nav-jobs").style.display="none"; else $("nav-jobs").style.display="";
+function renderReqs(){
+  var o={wait:0,new:1,prog:2,done:3};
+  var l=S.reqs.slice().sort(function(a,b){return o[a.status]-o[b.status]||b.t-a.t});
+  $("req-list").innerHTML=l.map(function(r){var m=r.msgs[r.msgs.length-1];
+    return '<li><button class="row" type="button" data-req="'+r.id+'"><span class="grow"><b>'+esc(svc(r.svc).n)+(r.cust?' · '+esc(r.cust):'')+'</b><small>'+esc(m?(m.f==="pb"?"Us: ":"You: ")+m.x:"")+'</small></span>'+rpill(r)+'<span class="chev" aria-hidden="true">›</span></button></li>'}).join("");
+  $("nav-home").textContent=S.reqs.filter(function(r){return r.status==="wait"}).length||"";
 }
-
-function openJob(id){
-  var j=jobs.find(function(x){return x.id===id}); if(!j) return;
-  var h='<div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><div><span class="eyebrow">'+j.id+'</span><h2>'+esc(j.name)+'</h2><p class="muted">'+esc(j.sub)+' · '+esc(j.type)+(j.value?' · '+money(j.value):'')+'</p></div><button class="btn sm" id="dclose" type="button">Close</button></div>';
-  if(j.need) h+='<div class="card" style="margin-top:14px;background:var(--soft)"><b>Waiting on you:</b> '+esc(j.need)+'<br><button class="btn y sm" style="margin-top:8px" data-fix="'+j.id+'" type="button">Upload photo</button></div>';
-  h+='<ol class="tl">';
-  TASKS.forEach(function(stage,si){stage.forEach(function(t,ti){
-    var done = si<j.stage || (si===j.stage && ti<j.step) || j.stage===6;
-    var cur = !done && si===j.stage && ti===j.step;
-    var who = t[1]==="pb"?'<span class="who pb">us</span>':t[1]==="you"?'<span class="who you">you</span>':'<span class="who ext">'+(si===1||si===3?"network":si===4?"STC agent":"customer")+'</span>';
-    var when = done?'Done':cur?'Now':'Next';
-    h+='<li class="'+(done?"done":cur?"now":"")+'"><span class="m">'+(done?"✓":"")+'</span>'+esc(t[0])+who+'<small>'+when+'</small></li>';
-  })});
-  h+='</ol><p class="muted" style="font-size:14px">You only need to do the steps marked "you". We handle the rest, including following up with the network, retailer and STC agent.</p>';
-  $("drawer").innerHTML=h; $("drawer").classList.add("on"); $("scrim").classList.add("on"); $("drawer").setAttribute("aria-hidden","false");
-  $("dclose").focus();
-}
-function closeJob(){$("drawer").classList.remove("on");$("scrim").classList.remove("on");$("drawer").setAttribute("aria-hidden","true")}
-
-function renderInvoices(){
-  var rows=jobs.filter(function(j){return j.stage>=5}).sort(function(a,b){return a.inv-b.inv});
-  var h='<thead><tr><th>Job</th><th class="hide-s">Sent</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>';
-  rows.forEach(function(j){
-    var age=-j.inv, over=j.stage===5&&age>14;
-    var st=j.stage===6?'<span class="pill p-ok">Paid '+fmt(d(j.paid))+'</span>':chased[j.id]?'<span class="pill p-info">Reminder sent today</span>':statusPill(j);
-    var act=over&&!chased[j.id]?'<button class="btn sm" data-chase="'+j.id+'" type="button">Send reminder</button>':'';
-    h+='<tr><td><b>'+esc(j.name)+'</b><br><span class="muted" style="font-size:13px">'+esc(j.type)+'</span></td><td class="hide-s">'+fmt(d(j.inv))+'</td><td class="r">'+money(j.value)+'</td><td>'+st+'</td><td class="r">'+act+'</td></tr>';
-  });
-  $("inv").innerHTML=h+'</tbody>';
-  var n=rows.filter(function(j){return j.stage===5&&-j.inv>14&&!chased[j.id]}).length;
-  $("nav-over").textContent=n||""; $("nav-over").style.display=n?"":"none";
-}
-function chase(id){
-  var j=jobs.find(function(x){return x.id===id}); chased[id]=true; renderInvoices(); renderReport();
-  $("chase-out").innerHTML='<div class="card" style="margin-top:14px"><span class="eyebrow">Reminder sent in your business name:</span><div class="sms">Hi '+esc(j.name.split(" ")[0])+', just a friendly reminder that invoice '+j.id+' for '+money(j.value)+' ('+esc(j.type)+') was due on '+fmt(d(j.inv+14))+'. You can pay by the link in the original email. Any questions, just reply. Thanks, Harbour Line Electrical</div><p class="muted" style="font-size:14px;margin-top:8px">If there is no payment in 7 days, we send a second note and let you know before anything firmer.</p></div>';
-  toast("Reminder sent to "+j.name);
-}
-
 function renderReport(){
   var mon=new Date(now); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)); $("rep-date").textContent=fmt(mon);
-  var open=jobs.filter(function(j){return j.stage>=1&&j.stage<=5});
-  var total=open.reduce(function(s,j){return s+j.value},0);
-  var overdue=jobs.filter(function(j){return j.stage===5&&-j.inv>14});
+  var J=S.jobs, open=J.filter(function(j){return j.stage>=1&&j.stage<=5}), total=open.reduce(function(s,j){return s+j.value},0);
+  var over=J.filter(function(j){return j.stage===5&&-j.inv>14});
   $("rep-total").textContent=money(total);
-  $("rep-sub").textContent="Across "+open.length+" jobs. "+(overdue.length?money(overdue.reduce(function(s,j){return s+j.value},0))+" is overdue and we are chasing it.":"Nothing overdue.");
-  var groups=[["Invoiced, waiting for customer",function(j){return j.stage===5}],["Waiting on STCs",function(j){return j.stage===4}],["Installed, waiting on meter",function(j){return j.stage===3}],["Booked in, not yet installed",function(j){return j.stage===1||j.stage===2}]];
-  var t="";
-  groups.forEach(function(g){var l=jobs.filter(g[1]); if(!l.length) return;
-    t+='<tr><td>'+g[0]+'<br><span class="muted" style="font-size:13px">'+l.map(function(j){return esc(j.name)}).join(", ")+'</span></td><td class="r">'+money(l.reduce(function(s,j){return s+j.value},0))+'</td></tr>'});
-  $("rep-table").innerHTML=t;
-  var you=jobs.filter(function(j){return j.need});
-  $("rep-you").innerHTML=you.length?you.map(function(j){return '<li>'+esc(j.name)+': '+esc(j.need)+'</li>'}).join(""):'<li>Nothing this week.</li>';
-  var done=["Lodged Energex pre-approval for Sarah Nguyen","Sent completion paperwork for Bayside Cafe","Checked and lodged STC paperwork for Mark Davies","Sent invoice to Aisha Rahman the same day the job closed","Called back Ben Harris (website enquiry) and booked a quote visit"];
-  Object.keys(chased).forEach(function(id){var j=jobs.find(function(x){return x.id===id}); done.push("Sent a payment reminder to "+j.name)});
-  jobs.filter(function(j){return j.isNew}).forEach(function(j){done.push("Checked new job for "+j.name+" and started the paperwork")});
-  $("rep-done").innerHTML=done.map(function(s){return '<li>'+esc(s)+'</li>'}).join("");
-  $("rep-next").innerHTML='<li>'+fmt(d(2))+': Tom &amp; Priya Walsh battery install</li><li>Energex approval for Sarah Nguyen expected this week</li><li>STC payment for Mark Davies expected '+fmt(d(6))+'</li>';
+  $("rep-sub").textContent="Across "+open.length+" jobs. "+(over.length?money(over.reduce(function(s,j){return s+j.value},0))+" is overdue and we are following it up.":"Nothing overdue.");
+  var g=[["Invoiced, waiting for customer",function(j){return j.stage===5}],["Waiting on STCs",function(j){return j.stage===4}],["Installed, waiting on meter",function(j){return j.stage===3}],["Booked in, not yet installed",function(j){return j.stage===1||j.stage===2}]];
+  $("rep-table").innerHTML=g.map(function(x){var l=J.filter(x[1]); if(!l.length) return "";
+    return '<tr><td>'+x[0]+'<br><span class="muted" style="font-size:13px">'+l.map(function(j){return esc(j.name)}).join(", ")+'</span></td><td class="r">'+money(l.reduce(function(s,j){return s+j.value},0))+'</td></tr>'}).join("");
+  var you=J.filter(function(j){return j.need}).map(function(j){return esc(j.name)+": "+esc(j.need)})
+    .concat(S.reqs.filter(function(r){return r.status==="wait"}).map(function(r){return esc(svc(r.svc).n)+(r.cust?" for "+esc(r.cust):"")+": reply to our question"}));
+  $("rep-you").innerHTML=you.length?you.map(function(s){return "<li>"+s+"</li>"}).join(""):"<li>Nothing this week.</li>";
+  var done=["Lodged Energex pre-approval for Sarah Nguyen","Sent completion paperwork for Bayside Cafe","Checked and lodged STC paperwork for Mark Davies","Sent invoice to Aisha Rahman the day the job closed","Called back Ben Harris (website enquiry)"];
+  Object.keys(S.chased).forEach(function(id){var j=job(id); if(j) done.push("Sent a payment reminder to "+j.name)});
+  $("rep-done").innerHTML=done.map(function(s){return "<li>"+esc(s)+"</li>"}).join("");
+  $("rep-next").innerHTML="<li>"+fmt(d(2))+": Tom &amp; Priya Walsh battery install</li><li>Energex approval for Sarah Nguyen expected this week</li><li>STC payment for Mark Davies expected "+fmt(d(6))+"</li>";
+}
+function renderBoard(){
+  $("board").innerHTML=STAGES.map(function(s,i){var l=S.jobs.filter(function(j){return j.stage===i});
+    return '<div class="col"><h3><span>'+s+'</span><span>'+l.length+'</span></h3>'+l.map(function(j){return '<button class="job" data-id="'+j.id+'" type="button"><b>'+esc(j.name)+'</b><span>'+esc(j.sub)+' · '+esc(j.type)+'</span>'+jpill(j)+'</button>'}).join("")+'</div>'}).join("");
+  $("nav-jobs").textContent=S.jobs.filter(function(j){return j.need}).length||"";
+}
+function renderInvoices(){
+  var rows=S.jobs.filter(function(j){return j.stage>=5}).sort(function(a,b){return a.inv-b.inv});
+  var h='<thead><tr><th>Job</th><th class="hide-s">Sent</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(j){var over=j.stage===5&&-j.inv>14;
+    var st=j.stage===6?'<span class="pill p-ok">Paid '+fmt(d(j.paid))+'</span>':S.chased[j.id]?'<span class="pill">Reminder sent today</span>':jpill(j);
+    h+='<tr><td><b>'+esc(j.name)+'</b><br><span class="muted" style="font-size:13px">'+esc(j.type)+'</span></td><td class="hide-s">'+fmt(d(j.inv))+'</td><td class="r">'+money(j.value)+'</td><td>'+st+'</td><td class="r">'+(over&&!S.chased[j.id]?'<button class="btn sm" data-chase="'+j.id+'" type="button">Send reminder</button>':'')+'</td></tr>'});
+  $("inv").innerHTML=h+"</tbody>";
+  $("nav-over").textContent=rows.filter(function(j){return j.stage===5&&-j.inv>14&&!S.chased[j.id]}).length||"";
+}
+function renderServices(){
+  $("svc-list").innerHTML=SERVICES.map(function(s){return '<li><button class="row" type="button" data-pick="'+s.k+'"><span class="grow"><b>'+esc(s.n)+'</b><small style="white-space:normal">'+esc(s.s)+'</small></span><span class="link">Ask for this</span></button></li>'}).join("");
+  $("svc").innerHTML=SERVICES.map(function(s,i){return '<input type="radio" name="svc" id="svc-'+s.k+'" value="'+s.k+'"'+(i===0?" checked":"")+'><label for="svc-'+s.k+'">'+esc(s.n)+'</label>'}).join("");
+}
+function renderCRM(){
+  var h='<thead><tr><th>Customer</th><th class="hide-s">Wants</th><th>Stage</th><th>Next follow-up</th><th></th></tr></thead><tbody>';
+  S.leads.forEach(function(l,i){var due=l.next!=null&&l.next<=0;
+    h+='<tr><td><b>'+esc(l.name)+'</b><br><span class="muted" style="font-size:13px">'+esc(l.sub)+' · last contact '+fmt(d(l.last))+'</span></td><td class="hide-s">'+esc(l.what)+'</td><td>'+esc(l.stage)+'</td><td>'+(l.next==null?'<span class="muted">None</span>':'<span class="pill '+(due?"p-warn":"")+'">'+(due?"Due ":"")+fmt(d(l.next))+'</span>')+'</td><td class="r">'+(due?'<button class="btn sm" type="button" data-fu="'+i+'">Log follow-up</button>':'')+'</td></tr>'});
+  $("crm").innerHTML=h+"</tbody>";
+}
+function renderDesk(){
+  var c={new:0,prog:0,wait:0,done:0}; S.reqs.forEach(function(r){c[r.status]++});
+  $("desk-sum").innerHTML='<div><b>'+c.new+'</b><span>New</span></div><div><b>'+c.prog+'</b><span>In progress</span></div><div><b>'+c.wait+'</b><span>Waiting on electrician</span></div><div><b>'+c.done+'</b><span>Done</span></div>';
+  var o={new:0,prog:1,wait:2,done:3};
+  var l=S.reqs.slice().sort(function(a,b){return o[a.status]-o[b.status]||b.t-a.t});
+  $("desk-tbl").innerHTML='<thead><tr><th>Request</th><th class="hide-s">Client</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody>'+l.map(function(r){
+    return '<tr><td><b>'+esc(svc(r.svc).n)+'</b><br><span class="muted" style="font-size:13px">'+esc([r.cust,r.sub].filter(Boolean).join(", "))+'</span></td><td class="hide-s">Harbour Line Electrical</td><td>'+fmt(d(r.t))+'</td><td>'+rpill(r,true)+'</td><td class="r"><button class="btn sm" type="button" data-dreq="'+r.id+'">Open</button></td></tr>'}).join("")+'</tbody>';
+}
+function renderAll(){renderReqs();renderReport();renderBoard();renderInvoices();renderCRM();renderDesk()}
+
+/* drawer */
+var openRef=null;
+function openDrawer(h,ref){openRef=ref; $("drawer").innerHTML=h; $("drawer").classList.add("on"); $("scrim").classList.add("on"); $("drawer").setAttribute("aria-hidden","false"); var c=$("dclose"); if(c) c.focus({preventScroll:true})}
+function closeDrawer(){openRef=null; $("drawer").classList.remove("on"); $("scrim").classList.remove("on"); $("drawer").setAttribute("aria-hidden","true")}
+function reopen(){if(!openRef) return; var r=openRef; if(r[0]==="job") openJob(r[1]); else openReq(r[1],r[0]==="dreq")}
+var CLOSE='<button class="btn sm" id="dclose" type="button">Close</button>';
+function job(id){return S.jobs.find(function(x){return x.id===id})}
+function req(id){return S.reqs.find(function(x){return x.id===id})}
+function openJob(id){
+  var j=job(id); if(!j) return;
+  var h='<div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><div><span class="eyebrow">'+j.id+'</span><h2>'+esc(j.name)+'</h2><p class="muted">'+esc(j.sub)+' · '+esc(j.type)+(j.value?' · '+money(j.value):'')+'</p></div>'+CLOSE+'</div>';
+  if(j.need) h+='<div class="card" style="margin-top:14px;background:var(--soft)"><b>Waiting on you:</b> '+esc(j.need)+'<br><button class="btn y sm" style="margin-top:8px" data-fix="'+j.id+'" type="button">Upload photo</button></div>';
+  h+='<ol class="tl">';
+  TASKS.forEach(function(st,si){st.forEach(function(t,ti){
+    var done=si<j.stage||(si===j.stage&&ti<j.step)||j.stage===6, cur=!done&&si===j.stage&&ti===j.step;
+    var who=t[1]==="pb"?'<span class="who">us</span>':t[1]==="you"?'<span class="who you">you</span>':'<span class="who">'+(si===1||si===3?"network":si===4?"STC agent":"customer")+'</span>';
+    h+='<li class="'+(done?"done":cur?"now":"")+'"><span class="m">'+(done?"✓":"")+'</span>'+esc(t[0])+who+'<small>'+(done?"Done":cur?"Now":"Next")+'</small></li>'})});
+  h+='</ol><p class="muted" style="font-size:14px">You only need to do the steps marked "you". We handle the rest, including following up with the network, retailer and STC agent.</p>';
+  openDrawer(h,["job",id]);
+}
+function openReq(id,desk){
+  var r=req(id); if(!r) return;
+  var h='<div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><div><span class="eyebrow">'+r.id+' · '+fmt(d(r.t))+(desk?' · Harbour Line Electrical':'')+'</span><h2>'+esc(svc(r.svc).n)+'</h2><p class="muted">'+esc([r.cust,r.sub].filter(Boolean).join(", "))+'</p></div>'+CLOSE+'</div>';
+  h+='<p style="margin-top:10px">'+rpill(r,desk)+'</p>';
+  if(r.photos) h+='<div class="photos">'+r.photos.map(function(p){return '<div class="ph">'+esc(p)+'</div>'}).join("")+'</div>';
+  h+='<div class="msgs">'+r.msgs.map(function(m){var mine=desk?m.f==="pb":m.f==="you";
+    return '<div class="msg'+(mine?' me':'')+'"><small>'+(m.f==="pb"?"Pocket Backup":"Dan")+' · '+fmt(d(m.t))+'</small>'+esc(m.x)+'</div>'}).join("")+'</div>';
+  if(!desk){
+    if(r.status!=="done") h+='<label for="rep-x">Reply</label><textarea id="rep-x">'+(r.status==="wait"&&r.svc==="quote"?"Quote the 13.5 kWh battery, about A$1,100 per kWh installed.":"")+'</textarea><button class="btn y" style="margin-top:8px" type="button" data-reply="'+r.id+'">Send reply</button>';
+  } else {
+    h+='<div class="card" style="margin-top:16px;background:var(--soft)"><h3>Our side</h3>';
+    if(r.status==="new") h+='<button class="btn y sm" style="margin-top:8px" type="button" data-start="'+r.id+'">Start working on it</button>';
+    if(r.status!=="done") h+='<label for="desk-x">Message to the electrician</label><textarea id="desk-x" placeholder="Leave empty to use a standard message"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" type="button" data-ask="'+r.id+'">Ask for something</button><button class="btn y sm" type="button" data-done="'+r.id+'">Mark done and tell them</button></div>';
+    else h+='<p class="muted" style="margin-top:6px">Done. Nothing more to do.</p>';
+    h+='</div>';
+  }
+  openDrawer(h,[desk?"dreq":"req",id]);
 }
 
-function renderAll(){renderBoard();renderInvoices();renderReport()}
-
-// tabs
-var tabs=[].slice.call(document.querySelectorAll("nav button"));
-function show(v){tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v)});
-  document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});
-  window.scrollTo({top:0,behavior:"smooth"});}
+/* navigation */
+var tabs=[].slice.call(document.querySelectorAll("nav.tabs button"));
+function show(v){setRole("sparky");tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v)});
+  document.querySelectorAll("#app-sparky .view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});
+  window.scrollTo({top:0,behavior:"smooth"})}
 tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.v)})});
+function setRole(r){$("app-sparky").hidden=r!=="sparky"; $("app-desk").hidden=r!=="desk"; $("foot").hidden=r!=="sparky";
+  document.querySelectorAll(".role button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.role===r)});
+  document.documentElement.style.setProperty("--navh",r==="desk"?"0px":"");
+  try{history.replaceState(null,"",r==="desk"?"?view=desk":location.pathname)}catch(e){}}
+document.querySelectorAll(".role button").forEach(function(b){b.addEventListener("click",function(){closeDrawer();setRole(b.dataset.role);window.scrollTo(0,0)})});
+function exTab(x){document.querySelectorAll("[data-ex]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.ex===x)}); $("ex-site").hidden=x!=="site"; $("ex-crm").hidden=x!=="crm"}
+document.querySelectorAll("[data-ex]").forEach(function(b){b.addEventListener("click",function(){exTab(b.dataset.ex)})});
 
-$("board").addEventListener("click",function(e){var b=e.target.closest(".job"); if(b) openJob(b.dataset.id)});
-$("scrim").addEventListener("click",closeJob);
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeJob()});
-$("drawer").addEventListener("click",function(e){
-  if(e.target.id==="dclose") closeJob();
-  var f=e.target.dataset&&e.target.dataset.fix;
-  if(f){var j=jobs.find(function(x){return x.id===f}); delete j.need; j.stage=3; j.step=0; renderAll(); openJob(f); toast("Photo received")}
+/* ask form */
+var photos=[];
+var ASK_IDLE='<h3>What happens next</h3><p class="muted" style="margin-top:6px">We check what you send and reply here in the app. If anything is missing, we ask for it once, all together.</p>';
+function curSvc(){var c=document.querySelector('input[name="svc"]:checked'); return svc(c?c.value:"grid")}
+function syncAsk(){var s=curSvc();
+  document.querySelector('[data-for="job"]').hidden=!s.job; document.querySelector('[data-for="install"]').hidden=!s.install;
+  $("a-note-l").innerHTML=s.job?'Anything else? <span class="muted" style="font-weight:400">(optional)</span>':'Tell us what you need';
+  $("a-note").placeholder={invoice:"e.g. invoice Lee Chen A$1,890 for the EV charger",website:"e.g. a one-page site with my licence number and a quote form",crm:"e.g. I use Tradify but my quotes are all over the place",quote:"e.g. 13 kWh battery, customer is on a time-of-use plan"}[s.k]||"e.g. old meter box, customer works from home"}
+$("svc").addEventListener("change",syncAsk);
+function pick(k){show("ask"); var r=$("svc-"+k); if(r){r.checked=true; syncAsk()}}
+$("add-photo").addEventListener("click",function(){var n=["Switch-board","Meter box","Roof","Inverter"]; if(photos.length>=4) return; photos.push(n[photos.length]); $("photos").innerHTML=photos.map(function(p){return '<div class="ph">'+p+'</div>'}).join("")});
+$("f-ask").addEventListener("submit",function(e){
+  e.preventDefault(); var s=curSvc(), note=$("a-note").value.trim();
+  var name=s.job?($("a-name").value.trim()||"New customer"):"", sub=s.job?($("a-sub").value.trim()||"Brisbane"):"", type=$("a-type").value, date=$("a-date").value;
+  if(!s.job&&!note){$("a-note").focus(); toast("Add a line about what you need"); return}
+  var id="R-"+(S.n.req++);
+  var r={id:id,svc:s.k,cust:name,sub:sub,status:"new",t:0,msgs:[{f:"you",x:((s.job?type+" for "+name+". ":"")+note).trim(),t:0}]};
+  if(s.install&&photos.length) r.photos=photos.slice();
+  S.reqs.push(r);
+  var h='<span class="pill p-brand">Sent ('+id+')</span><h3 style="margin-top:8px">'+esc(s.n)+(name?' for '+esc(name):'')+'</h3>';
+  if(s.install){
+    S.jobs.push({id:"J-"+(S.n.job++),name:name,sub:sub,type:type,value:0,stage:1,step:0,need:photos.length<2?"Switchboard and meter photos":undefined});
+    var checks=[[true,"Customer name and address"],[!!date,"Install date"+(date?" ("+fmt(new Date(date+"T09:00"))+")":"")],[photos.length>=2,photos.length>=2?photos.length+" photos received":"Photos of switchboard and meter box"],[false,"NMI (meter number)"]];
+    h+='<ul class="chk">'+checks.map(function(c){return '<li><span class="'+(c[0]?"ok":"x")+'">'+(c[0]?"✓":"✗")+'</span><span>'+esc(c[1])+'</span></li>'}).join("")+'</ul>';
+    h+='<p style="margin-top:10px"><b>Missing:</b> the NMI. You don\'t need to do anything. We\'ll ask '+esc(first(name))+' for a copy of their power bill.'+(photos.length<2?' <b>Please add the switchboard and meter photos</b> when you\'re next on site.':'')+'</p>';
+  } else h+='<p class="muted" style="margin-top:6px">We\'ll reply in Your requests on the Home screen.</p>';
+  h+='<button class="btn sm" style="margin-top:12px" type="button" data-go="home">See it on Home</button>';
+  $("ask-result").innerHTML=h; save(); renderAll(); toast("Sent to Pocket Backup");
+  $("ask-result").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("inv").addEventListener("click",function(e){var c=e.target.dataset&&e.target.dataset.chase; if(c) chase(c)});
 
-$("add-photo").addEventListener("click",function(){
-  var names=["Switch-board","Meter box","Roof","Inverter"]; if(photoCount>=4) return;
-  var p=document.createElement("div"); p.className="ph"; p.textContent=names[photoCount++]; $("photos").appendChild(p);
+/* clicks */
+function askText(r){return {grid:"Could you send the NMI from the customer's power bill?",stc:"Could you send the photo of the inverter serial number?",quote:"Which panels or battery should we quote, and at what price?",invoice:"What date was the job finished?",website:"Could you send your logo and electrical licence number?",crm:"Which job app do you use now, and can you add us as a user?"}[r.svc]}
+function doneText(r){return {grid:"Pre-approval lodged with Energex. We'll tell you when it's approved.",stc:"STC paperwork checked and lodged.",quote:"Quote is ready and sent to the customer. A copy is in your job app.",invoice:"Invoice sent. We'll follow up if it isn't paid on time.",website:"Your website draft is ready to look at. Reply with any changes.",crm:"Your customer list is set up and every open quote has a follow-up date."}[r.svc]}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button"); if(!t) return; var D=t.dataset;
+  if(t.id==="dclose"){closeDrawer();return}
+  if(D.go){closeDrawer();show(D.go);return}
+  if(D.id){openJob(D.id);return}
+  if(D.req){openReq(D.req,false);return}
+  if(D.dreq){openReq(D.dreq,true);return}
+  if(D.pick){pick(D.pick);return}
+  if(D.fix){var j=job(D.fix); delete j.need; j.stage=3; j.step=0; save(); renderAll(); openJob(D.fix); toast("Photo received");return}
+  if(D.chase){var c=job(D.chase); S.chased[c.id]=true; save(); renderAll();
+    $("chase-out").innerHTML='<div class="card" style="margin-top:14px"><span class="eyebrow">Reminder sent in your business name:</span><div class="sms">Hi '+esc(first(c.name))+', just a friendly reminder that invoice '+c.id+' for '+money(c.value)+' ('+esc(c.type)+') was due on '+fmt(d(c.inv+14))+'. You can pay by the link in the original email. Any questions, just reply. Thanks, Harbour Line Electrical</div><p class="muted" style="font-size:14px;margin-top:8px">If there is no payment in 7 days, we send a second note and check with you before anything firmer.</p></div>';
+    toast("Reminder sent to "+c.name);return}
+  if(D.fu){var l=S.leads[+D.fu]; l.last=0; l.next=3; save(); renderCRM(); toast("Follow-up logged. Next one "+fmt(d(3)));return}
+  if(D.reply){var r=req(D.reply), x=($("rep-x").value||"").trim(); if(!x){$("rep-x").focus();return}
+    r.msgs.push({f:"you",x:x,t:0}); if(r.status==="wait") r.status="prog"; save(); renderAll(); openReq(r.id,false); toast("Reply sent");return}
+  if(D.start){var r2=req(D.start); r2.status="prog"; r2.msgs.push({f:"pb",x:"Got it, we're working on this now.",t:0}); save(); renderAll(); openReq(r2.id,true); toast("The electrician can see it's in progress");return}
+  if(D.ask){var r3=req(D.ask), x3=($("desk-x").value||"").trim()||askText(r3); r3.msgs.push({f:"pb",x:x3,t:0}); r3.status="wait"; save(); renderAll(); openReq(r3.id,true); toast("Sent. It shows as Waiting on you in their app");return}
+  if(D.done){var r4=req(D.done), x4=($("desk-x").value||"").trim()||doneText(r4); r4.msgs.push({f:"pb",x:x4,t:0}); r4.status="done"; save(); renderAll(); openReq(r4.id,true); toast("Marked done. The electrician has been told");return}
 });
-$("f-job").addEventListener("submit",function(e){
-  e.preventDefault();
-  var name=$("j-name").value.trim()||"New customer", sub=$("j-sub").value.trim()||"Brisbane", type=$("j-type").value, date=$("j-date").value;
-  var id="J-"+(1045+jobs.filter(function(j){return j.isNew}).length);
-  var solar=/Solar|Battery/.test(type);
-  var checks=[
-    [true,"Customer name and address"],
-    [!!date,"Install date"+(date?" ("+fmt(new Date(date+"T09:00"))+")":"")],
-    [photoCount>=2,photoCount>=2?photoCount+" photos received":"Photos of switchboard and meter box"],
-    [false,"NMI (meter number)"]
-  ];
-  var h='<span class="pill p-ok">Received ('+id+')</span><h3 style="margin-top:8px">We\'ve checked '+esc(name)+'\'s job</h3><ul class="chk">';
-  checks.forEach(function(c){h+='<li><span class="'+(c[0]?"ok":"x")+'">'+(c[0]?"✓":"✗")+'</span><span>'+esc(c[1])+'</span></li>'});
-  h+='</ul><p style="margin-top:10px"><b>Missing:</b> the NMI. You don\'t need to do anything. We\'ll ask '+esc(name.split(" ")[0])+' for a copy of their power bill.'+(photoCount<2?' <b>Please add the switchboard and meter photos</b> when you\'re next on site.':'')+'</p>';
-  h+='<p style="margin-top:10px"><b>Next:</b> '+(solar?'we lodge the Energex pre-approval and let you know when it\'s approved.':'we add it to your jobs and send the invoice when it\'s finished.')+'</p>';
-  h+='<button class="btn n sm" style="margin-top:12px" type="button" id="see-job">See it in your jobs</button>';
-  $("send-result").innerHTML=h;
-  jobs.push({id:id,name:name,sub:sub,type:type,value:0,stage:solar?1:2,step:0,isNew:true,need:photoCount<2?"Switchboard and meter photos":undefined,days:0});
-  renderAll(); toast("Job sent"); $("send-result").scrollIntoView({behavior:"smooth",block:"start"});
-  $("see-job").addEventListener("click",function(){show("jobs");setTimeout(function(){var b=document.querySelector('.job[data-id="'+id+'"]'); if(b){b.classList.add("flash");b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}},300)});
+$("scrim").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer()});
+$("f-quote").addEventListener("submit",function(e){e.preventDefault();
+  var name=$("q-name").value.trim()||"Website visitor", sub=$("q-sub").value.trim()||"Brisbane", what=$("q-what").value;
+  S.jobs.push({id:"J-"+(S.n.job++),name:name,sub:sub,type:what,value:0,stage:0,step:0,src:"Website"});
+  S.leads.unshift({name:name,sub:sub,what:what,stage:"New enquiry",last:0,next:0});
+  save(); renderAll(); toast("Added to your customer list and Jobs");
 });
-$("f-quote").addEventListener("submit",function(e){
-  e.preventDefault();
-  var name=$("q-name").value.trim()||"Website visitor", sub=$("q-sub").value.trim()||"Brisbane";
-  var id="J-W"+(jobs.length+1);
-  jobs.push({id:id,name:name,sub:sub,type:$("q-what").value,value:0,stage:0,step:0,src:"Website",days:0});
-  renderAll(); toast("Quote request added to Jobs");
-});
-$("reset").addEventListener("click",function(){reset(); show("report"); tour(0); toast("Demo reset")});
+function resetAll(){S=seed(); save(); photos=[]; $("photos").innerHTML=""; $("chase-out").innerHTML=""; $("ask-result").innerHTML=ASK_IDLE; $("a-date").value=d(5).toISOString().slice(0,10); closeDrawer(); renderAll()}
+$("reset").addEventListener("click",function(){resetAll();tour(0);toast("Demo reset")});
+var tm; function toast(s){var t=$("toast"); t.textContent=s; t.classList.add("on"); clearTimeout(tm); tm=setTimeout(function(){t.classList.remove("on")},2800)}
 
-var tm;
-function toast(s){var t=$("toast"); t.textContent=s; t.classList.add("on"); clearTimeout(tm); tm=setTimeout(function(){t.classList.remove("on")},2800)}
+/* install as an app */
+var deferred=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault(); deferred=e; $("install-btn").hidden=false; $("install-hint").textContent="Add it to your home screen and it opens like any other app."});
+$("install-btn").addEventListener("click",function(){if(!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){deferred=null; $("install-btn").hidden=true})});
+if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone) $("install-box").hidden=true;
+if("serviceWorker" in navigator) window.addEventListener("load",function(){navigator.serviceWorker.register("/demo/sw.js",{scope:"/demo/"}).catch(function(){})});
 
-// tour
+/* tour */
 var STEPS=[
-  {v:"report",el:"mail",t:"Monday report",p:"Each Monday we email you a short summary: money still to come in, anything that is overdue, and anything we need from you."},
-  {v:"jobs",el:"board",t:"Jobs",p:"Every job and the stage it is at. Try clicking Tom & Priya Walsh. That job is waiting on a photo, and you can upload it there."},
-  {v:"send",el:"phone",t:"Send a job",p:"When you win a job, send us the basics and a few photos from your phone. We check it and tell you if anything is missing."},
-  {v:"money",el:"inv",t:"Invoices",p:"We send invoices and follow up late payments. Lee Chen's invoice is overdue. Click Send reminder to see the message we would send."},
-  {v:"site",el:"f-quote",t:"Website (optional)",p:"If you need a website, we can set up a simple one. Quote requests from it go into your jobs list."},
-  {v:null,el:"cta",t:"That's the overview",p:"If you'd like to see it with your own jobs, email us your last 5 and we'll send back your Monday report, free."}
+  {v:"home",el:"req-card",t:"Home",p:"Everything you've asked us to do, and where it's up to. One request is waiting on you: open the quote for Ben Harris and send the reply."},
+  {v:"home",el:"mail",t:"Monday report",p:"Each Monday you also get this by email: money still to come in, anything overdue, and anything we need from you."},
+  {v:"jobs",el:"board",t:"Jobs",p:"Every job and the stage it's at. Click Tom & Priya Walsh. That job is waiting on a photo, and you can upload it there."},
+  {v:"ask",el:"f-ask",t:"Ask us",p:"Pick what you need: grid applications, STC paperwork, quotes, invoices, a website or your customer list. Send it and we check it straight away."},
+  {v:"money",el:"inv",t:"Invoices",p:"We send invoices and follow up late payments. Click Send reminder on an overdue invoice to see the message we would send."},
+  {v:"more",el:"ex-site",t:"Website and customer list",p:"Examples of a simple website and a customer follow-up list (CRM). Both are set up in tools you own, and we keep them running."},
+  {role:"desk",el:"desk-tbl",t:"Our side",p:"This is what we see. Open a request, then ask for something or mark it done. Switch back to Electrician to see it update."},
+  {v:"home",el:"cta",t:"That's the overview",p:"If you'd like to see it with your own jobs, email us your last 5 and we'll send back your Monday report, free."}
 ];
 var ti=0;
-
 function tour(i){
-  ti=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[ti];
+  ti=Math.max(0,Math.min(STEPS.length-1,i)); var s=STEPS[ti]; closeDrawer();
   document.querySelectorAll(".hl").forEach(function(x){x.classList.remove("hl")});
-  if(s.v) show(s.v);
-  var el=$(s.el); if(el){el.classList.add("hl"); if(!s.v) setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"center"})},50)}
-  $("tt").textContent=s.t; $("tp").textContent=s.p;
-  $("tsteps").textContent="Step "+(ti+1)+" of "+STEPS.length;
-  $("tback").disabled=ti===0;
-  $("tnext").textContent=ti===STEPS.length-1?"Email us":"Next";
+  if(s.role==="desk"){setRole("desk");window.scrollTo(0,0)} else show(s.v);
+  if(s.v==="more") exTab("site");
+  var el=$(s.el); if(el){el.classList.add("hl"); if(s.el==="cta"||s.el==="mail") setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"start"})},80)}
+  $("tt").textContent=s.t; $("tp").textContent=s.p; $("tsteps").textContent="Step "+(ti+1)+" of "+STEPS.length;
+  $("tback").disabled=ti===0; $("tnext").textContent=ti===STEPS.length-1?"Email us":"Next";
 }
-$("tnext").addEventListener("click",function(){if(ti===STEPS.length-1){location.href=$("cta-btn").href}else tour(ti+1)});
+$("tnext").addEventListener("click",function(){if(ti===STEPS.length-1) location.href=$("cta-btn").href; else tour(ti+1)});
 $("tback").addEventListener("click",function(){tour(ti-1)});
 $("tmin").addEventListener("click",function(){var t=$("tour"); t.classList.toggle("min"); this.textContent=t.classList.contains("min")?"Show tour":"Hide tour"});
 
-reset(); tour(0);
+/* start */
+load(); renderServices(); syncAsk(); $("ask-result").innerHTML=ASK_IDLE; $("a-date").value=d(5).toISOString().slice(0,10); renderAll();
+if(/view=desk/.test(location.search)){tour(6); $("tour").classList.add("min"); $("tmin").textContent="Show tour"} else tour(0);
 })();
 </script>
 </body>
