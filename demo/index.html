@@ -133,7 +133,7 @@ textarea{min-height:60px}
 .tile span{font-size:14px;color:var(--muted)}
 .tile.you{background:#f7efe2}.tile.you b{color:var(--warn)}
 .tile.us b{color:var(--brand)}
-.cards{display:grid;gap:10px}
+.cards{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .tcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px}
 .tcard .ic{width:40px;height:40px;border-radius:8px;background:#f7efe2;color:var(--warn);display:grid;place-items:center;flex:none}
 .tcard .ic svg{width:22px;height:22px}
@@ -176,6 +176,84 @@ textarea{min-height:60px}
 .toast{visibility:hidden}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .todo td:first-child,#money td:first-child{padding-left:0}.todo td:last-child,#money td:last-child{padding-right:0}
+
+/* ===== polished phone app (round 5) ===== */
+body{background:#fff}
+#app-sparky{background:#f5f6f8;position:relative}
+#app-sparky main{padding-bottom:24px}
+#app-sparky .view{padding-top:8px}
+/* app always uses the bottom tab bar */
+#app-sparky nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+#app-sparky nav.tabs .in{padding:0;gap:0;max-width:none}
+#app-sparky nav.tabs button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:8px 2px 7px;border:0;position:relative}
+#app-sparky nav.tabs button svg{display:block;width:23px;height:23px}
+#app-sparky nav.tabs button[aria-selected="true"]{color:var(--brand)}
+#app-sparky .badge{position:absolute;top:4px;left:calc(50% + 6px)}
+:root{--navh:62px}
+.appbar{display:flex;align-items:center;gap:12px;padding:16px 0 6px}
+.av{width:42px;height:42px;border-radius:50%;background:#dfe5ee;color:var(--brand);display:grid;place-items:center;font-weight:600;font-size:15px;flex:none}
+.appbar b{display:block;font-size:17px;font-family:var(--fh)}
+.appbar span{font-size:13px;color:var(--muted)}
+.appbar .bell{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 2px rgba(16,24,40,.06);position:relative}
+.appbar .bell svg{width:20px;height:20px;color:var(--ink)}
+.appbar .bell i{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid #fff}
+.sh{box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.06)}
+.hero{border-radius:20px;padding:18px 18px 16px;background:linear-gradient(140deg,#56688a 0%,#44546d 100%);color:#fff;margin-top:12px}
+.hero .lbl{font-size:13px;opacity:.85}
+.hero .big{color:#fff;font-size:34px;margin-top:2px}
+.hero .mbar{background:rgba(255,255,255,.12);gap:2px;height:10px;margin:14px 0 12px}
+.hero .legend{font-size:13px;grid-template-columns:1fr 1fr;color:rgba(255,255,255,.92)}
+.hero .legend .st-bad{color:#ffd0cb}
+.tiles{margin-top:12px}
+.tile{background:#fff;border-radius:18px;padding:14px 16px}
+.tile b{font-size:36px}
+.tile.you{background:#fff}.tile.you b{color:var(--warn)}
+.tile span{font-size:13px}
+.sec{margin-top:20px}
+.sec>.muted.small,.sech{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px}
+.tcard{background:#fff;border:0;border-radius:18px;padding:12px 12px 12px 14px}
+.tcard .ic{border-radius:12px}
+.tcard .btn.p{border-radius:20px;padding:7px 14px}
+.feed{background:#fff;border-radius:18px;padding:6px 14px}
+.feed div{padding:9px 0;border-bottom:1px solid #eef1f5}
+.feed div:last-child{border-bottom:0}
+.feed .ok{background:#fff;width:28px;height:28px;border:1px solid var(--line)}
+.feed .ok img{width:16px;height:16px;display:block}
+.jl{gap:10px}
+.jrow{border:0;border-radius:18px;padding:14px}
+.jrow .prog i{height:6px}
+#app-sparky h1{font-size:22px;padding-top:14px}
+#f-send{background:#fff;border-radius:18px;padding:14px}
+.sgrid label{border-radius:14px;background:#fff}
+.result{background:#fff;border-left:0;border-radius:18px;padding:14px}
+#app-sparky .btn.p{border-radius:22px}
+#f-send .btn.p{border-radius:24px}
+.drawer{border-radius:0}
+.after .btn.p{border-radius:22px}
+/* desktop: show the app inside a phone frame with a short pitch beside it */
+.pitch{display:none}
+@media(min-width:900px){
+  body.sparky{background:#eef1f5;padding-bottom:40px}
+  body.sparky .strip{background:transparent}
+  body.sparky header{border:0;background:transparent}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:64px;max-width:1040px;margin:18px auto 0;padding:0 24px;align-items:center}
+  .pitch{display:block}
+  .pitch h2{font-family:var(--fh);font-size:40px;line-height:1.1;font-weight:600}
+  .pitch p{font-size:18px;color:var(--muted);margin-top:14px;max-width:30ch}
+  .pitch .acts{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+  .pitch .btn{padding:11px 18px;font-size:15px;border-radius:24px}
+  .pitch .works{margin-top:28px;font-size:13px;color:var(--muted)}
+  #app-sparky{width:392px;height:min(812px,calc(100vh - 96px));min-height:640px;border-radius:48px;border:10px solid #2b3648;overflow:hidden;box-shadow:0 30px 60px rgba(30,40,60,.25);display:flex;flex-direction:column}
+  #app-sparky main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 20px;scrollbar-width:none;width:100%;max-width:none;margin:0}
+  #app-sparky main::-webkit-scrollbar{display:none}
+  #app-sparky nav.tabs{position:static;order:2;padding-bottom:10px}
+  #app-sparky .scrim,#app-sparky .drawer,#app-sparky .toast{position:absolute}
+  #app-sparky .drawer{width:100%;border-radius:28px 28px 0 0;top:60px;transform:translateY(105%)}
+  #app-sparky .drawer.on{transform:none}
+  #app-sparky .toast{bottom:80px}
+  #app-sparky .after{display:none}
+  :root{--navh:0px}
+}
 </style>
 </head>
 <body>
@@ -190,6 +268,16 @@ textarea{min-height:60px}
   </div>
 </header>
 
+<div class="stage" id="stage">
+<div class="pitch">
+  <h2>Your back office, in your pocket.</h2>
+  <p>You do the job. We do the paperwork, follow-ups and invoices.</p>
+  <div class="acts">
+    <a class="btn p" href="mailto:qld.pocketbackup@gmail.com?subject=My%20last%205%20jobs&body=Hi%20Pocket%20Backup%2C%0A%0AHere%20are%20my%20last%205%20jobs%20(customer%2C%20job%2C%20install%20date%2C%20where%20it%27s%20up%20to)%3A%0A1.%0A2.%0A3.%0A4.%0A5.%0A">Try it with my last 5 jobs, free</a>
+    <button class="btn" type="button" data-role-go="desk">See our side</button>
+  </div>
+  <p class="works">Works with ServiceM8, Tradify and Xero. Your logins stay yours.</p>
+</div>
 <div id="app-sparky">
 <nav class="tabs" aria-label="App">
   <div class="in" role="tablist">
@@ -201,22 +289,23 @@ textarea{min-height:60px}
 <main class="in">
 
   <section class="view on" id="v-today" aria-labelledby="h-today">
-    <p class="muted small" id="try">Demo: tap the buttons to try it. <button class="link-btn" type="button" id="try-x" hidden></button></p>
+    <div class="appbar"><span class="av" aria-hidden="true">DW</span><div><b>G'day, Dan</b><span>Harbour Line Electrical</span></div><span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></span></div>
     <h1 id="h-today" class="sr">This week</h1>
-    <div class="tiles">
-      <div class="tile you"><b id="n-you">0</b><span>for you to do</span></div>
-      <div class="tile us"><b id="n-us">0</b><span>we're handling</span></div>
-    </div>
-    <div class="sec"><div class="cards" id="todo"></div></div>
-    <div class="sec">
-      <span class="muted small">Money on the way</span>
+    <div class="hero sh">
+      <span class="lbl">Money on the way</span>
       <div class="big" id="m-total"></div>
       <div class="mbar" id="mbar"></div>
       <div class="legend" id="legend"></div>
     </div>
+    <div class="tiles">
+      <div class="tile you sh"><b id="n-you">0</b><span>for you to do</span></div>
+      <div class="tile us sh"><b id="n-us">0</b><span>we're handling</span></div>
+    </div>
+    <div class="sec"><span class="sech">For you</span><div class="cards" id="todo"></div></div>
+    
     <div class="sec">
-      <span class="muted small">Done by us this week</span>
-      <div class="feed" id="log" style="margin-top:8px"></div>
+      <span class="sech">Done by us this week</span>
+      <div class="feed sh" id="log"></div>
     </div>
   </section>
 
@@ -262,6 +351,7 @@ textarea{min-height:60px}
 </main>
 </div>
 
+</div>
 <div id="app-desk" hidden>
 <main class="in">
   <section style="padding-top:22px">
@@ -353,20 +443,20 @@ function renderToday(){
   var t=todos(), h=handled();
   $("n-you").textContent=t.length; $("n-us").textContent=h;
   var IC={req:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 13v.01M10 8.5a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.5" stroke-linecap="round"/></svg>',job:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
-  $("todo").innerHTML=t.length?t.map(function(x){return '<div class="tcard"><span class="ic" aria-hidden="true">'+IC[x.kind]+'</span><span class="tx"><b>'+esc(x.kind==="req"?"Answer a question":"Add a photo")+'</b><span>'+esc(x.about)+'</span></span><button class="btn p" type="button" data-'+x.kind+'="'+x.id+'">'+x.btn+'</button></div>'}).join(""):'<div class="tcard"><span class="ic" style="background:#e8eef7;color:var(--brand)" aria-hidden="true">✓</span><span class="tx"><b>All done</b><span>Nothing needs you right now</span></span></div>';
+  $("todo").innerHTML=t.length?t.map(function(x){return '<div class="tcard sh"><span class="ic" aria-hidden="true">'+IC[x.kind]+'</span><span class="tx"><b>'+esc(x.kind==="req"?"Answer a question":"Add a photo")+'</b><span>'+esc(x.about)+'</span></span><button class="btn p" type="button" data-'+x.kind+'="'+x.id+'">'+x.btn+'</button></div>'}).join(""):'<div class="tcard sh"><span class="ic" style="background:#e8eef7;color:var(--brand)" aria-hidden="true">✓</span><span class="tx"><b>All done</b><span>Nothing needs you right now</span></span></div>';
   $("b-today").textContent=t.length||"";
   var J=S.jobs, G=[
-    ["Overdue","#a2463e",function(j){return j.stage===5&&-j.inv>14}],
-    ["Invoiced","#4f607a",function(j){return j.stage===5&&-j.inv<=14}],
-    ["STCs","#7d8ca3",function(j){return j.stage===4}],
-    ["Meter","#a9b5c7",function(j){return j.stage===3}],
-    ["Booked","#cfd7e3",function(j){return j.stage===1||j.stage===2}]];
+    ["Overdue","#ff9b90",function(j){return j.stage===5&&-j.inv>14}],
+    ["Invoiced","#ffffff",function(j){return j.stage===5&&-j.inv<=14}],
+    ["STCs","rgba(255,255,255,.7)",function(j){return j.stage===4}],
+    ["Meter","rgba(255,255,255,.45)",function(j){return j.stage===3}],
+    ["Booked","rgba(255,255,255,.25)",function(j){return j.stage===1||j.stage===2}]];
   var parts=G.map(function(g){return [g[0],g[1],J.filter(g[2]).reduce(function(a,j){return a+j.value},0)]}).filter(function(x){return x[2]>0});
   var total=parts.reduce(function(a,x){return a+x[2]},0);
   $("m-total").textContent=money(total);
   $("mbar").innerHTML=parts.map(function(x){return '<i style="width:'+(x[2]/total*100)+'%;background:'+x[1]+'" title="'+x[0]+'"></i>'}).join("");
   $("legend").innerHTML=parts.map(function(x){return '<div'+(x[0]==="Overdue"?' class="st-bad"':'')+'><i style="background:'+x[1]+'"></i>'+x[0]+'<b>'+money(x[2])+'</b></div>'}).join("");
-  $("log").innerHTML=S.log.slice(0,4).map(function(l){return '<div><span class="ok" aria-hidden="true">✓</span><span>'+l.x+'</span><time>'+(l.t===0?"Today":fmt(d(l.t)))+'</time></div>'}).join("");
+  $("log").innerHTML=S.log.slice(0,4).map(function(l){return '<div><span class="ok" aria-hidden="true"><img src="/demo/favicon.svg" alt=""></span><span>'+l.x+'</span><time>'+(l.t===0?"Today":fmt(d(l.t)))+'</time></div>'}).join("");
 }
 function renderJobs(){
   var l=S.jobs.slice().sort(function(a,b){return (b.need?1:0)-(a.need?1:0)||a.stage-b.stage});
@@ -374,7 +464,7 @@ function renderJobs(){
     var over=j.stage===5&&-j.inv>14, n=STEPS.length, done=j.stage===6?n:j.step;
     var tag=j.need?'<span class="tag st-warn">Needs you</span>':over?'<span class="tag st-bad">Overdue</span>':j.stage===6?'<span class="tag st-ok">Paid</span>':'<span class="tag muted">'+esc(SHORT[j.stage])+'</span>';
     var bar='<span class="prog" aria-label="'+done+' of '+n+' steps done">'+STEPS.map(function(x,i){return '<i class="'+(i<done?"d":i===done?(j.need?"n":over?"x":""):"")+'"></i>'}).join("")+'</span>';
-    return '<button class="jrow" type="button" data-open="'+j.id+'"><span><b>'+esc(j.name)+'</b><small>'+esc(j.type)+'</small></span>'+bar+tag+'</button>'}).join("");
+    return '<button class="jrow sh" type="button" data-open="'+j.id+'"><span><b>'+esc(j.name)+'</b><small>'+esc(j.type)+'</small></span>'+bar+tag+'</button>'}).join("");
 }
 var SHORT=["Enquiry","Grid approval","Install","Meter","STCs","Invoiced","Paid"];
 var RSD={new:"New",prog:"In progress",wait:"Waiting on electrician",done:"Done"};
@@ -432,14 +522,15 @@ function openExample(x){
 }
 
 var tabs=[].slice.call(document.querySelectorAll("nav.tabs button"));
-function show(v){setRole("sparky");tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v)});document.querySelectorAll("#app-sparky .view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});window.scrollTo(0,0)}
+function show(v){setRole("sparky");tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===v)});document.querySelectorAll("#app-sparky .view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});window.scrollTo(0,0);var m=document.querySelector("#app-sparky main");if(m)m.scrollTop=0}
 tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.v)})});
-function setRole(r){$("app-sparky").hidden=r!=="sparky";$("app-desk").hidden=r!=="desk";
+function setRole(r){$("stage").hidden=r!=="sparky";$("app-desk").hidden=r!=="desk";document.body.classList.toggle("sparky",r==="sparky");var host=r==="sparky"?$("app-sparky"):document.body;["scrim","drawer","toast"].forEach(function(id){host.appendChild($(id))});
   document.querySelectorAll(".role button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.role===r)});
   document.documentElement.style.setProperty("--navh",r==="desk"?"0px":"");
   if(r==="desk"&&!S.done.desk){tick("desk");save();renderToday()}
   try{history.replaceState(null,"",r==="desk"?"?view=desk":location.pathname)}catch(e){}}
 document.querySelectorAll(".role button").forEach(function(b){b.addEventListener("click",function(){closeDrawer();setRole(b.dataset.role);window.scrollTo(0,0)})});
+document.querySelectorAll("[data-role-go]").forEach(function(b){b.addEventListener("click",function(){closeDrawer();setRole(b.dataset.roleGo);window.scrollTo(0,0)})});
 
 var photos=[];
 var SVC_ICON={"grid": "<path d=\"M13 3 6 13h5l-1 8 7-10h-5z\"/>", "stc": "<path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 11h6M9 15h6\"/>", "quote": "<path d=\"M5 4h14v16H5z\"/><path d=\"M8 8h8M8 12h8M8 16h4\"/>", "invoice": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v10M14.5 9.5c0-1-1-1.7-2.5-1.7s-2.5.7-2.5 1.8c0 2.6 5 1.4 5 4 0 1.1-1 1.9-2.5 1.9s-2.5-.8-2.5-1.8\"/>", "website": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"1\"/><path d=\"M3 9h18\"/>", "crm": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><path d=\"M3.5 19a5.5 5.5 0 0 1 11 0M16 7h5M16 11h5M17 15h4\"/>"};
@@ -490,7 +581,7 @@ if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/demo/sw.js",{scope:"/demo/"}).catch(function(){})});
 
 load(); syncForm(); $("send-out").innerHTML=SEND_IDLE; $("s-date").value=d(5).toISOString().slice(0,10); renderAll();
-if(/view=desk/.test(location.search)) setRole("desk");
+setRole(/view=desk/.test(location.search)?"desk":"sparky");
 })();
 </script>
 </body>
