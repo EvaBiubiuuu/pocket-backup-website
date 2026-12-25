@@ -127,8 +127,51 @@ textarea{min-height:60px}
 .site .bb{background:var(--soft);padding:6px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 .site .hero{padding:18px 16px;border-bottom:1px solid var(--line)}
 .site .body{padding:14px 16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{border-radius:8px;padding:16px;background:var(--soft)}
+.tile b{display:block;font-family:var(--fh);font-size:44px;line-height:1}
+.tile span{font-size:14px;color:var(--muted)}
+.tile.you{background:#f7efe2}.tile.you b{color:var(--warn)}
+.tile.us b{color:var(--brand)}
+.cards{display:grid;gap:10px}
+.tcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px}
+.tcard .ic{width:40px;height:40px;border-radius:8px;background:#f7efe2;color:var(--warn);display:grid;place-items:center;flex:none}
+.tcard .ic svg{width:22px;height:22px}
+.tcard .tx{flex:1;min-width:0}
+.tcard .tx b{display:block}
+.tcard .tx span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{font-family:var(--fh);font-size:32px;line-height:1.1}
+.mbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 12px;background:var(--soft)}
+.mbar i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend b{margin-left:auto}
+.feed{display:grid;gap:8px}
+.feed div{display:flex;gap:10px;align-items:center;font-size:14px}
+.feed .ok{width:22px;height:22px;border-radius:50%;background:#e8eef7;color:var(--brand);display:grid;place-items:center;font-size:12px;flex:none}
+.feed time{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.jl{display:grid;gap:8px}
+.jrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff;text-align:left;cursor:pointer;width:100%}
+.jrow:hover{border-color:var(--slate)}
+.jrow b{display:block}.jrow small{color:var(--muted);font-size:13px}
+.prog{display:flex;gap:3px}
+.prog i{flex:1;height:8px;border-radius:4px;background:#e6eaf0}
+.prog i.d{background:var(--brand)}
+.prog i.n{background:var(--warn)}
+.prog i.x{background:var(--bad)}
+.tag{font-size:13px;font-weight:600;white-space:nowrap}
+@media(max-width:640px){.jrow{grid-template-columns:1fr auto}.jrow .prog{grid-column:1/-1;grid-row:2}}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){.sgrid{grid-template-columns:1fr 1fr}}
+.sgrid input{position:absolute;opacity:0;width:1px;height:1px}
+.sgrid label{margin:0;border:1px solid #c9cfd8;border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;font-size:13px;line-height:1.25;display:grid;gap:6px;justify-items:center}
+.sgrid label svg{width:26px;height:26px;color:var(--brand)}
+.sgrid input:checked+label{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--soft)}
+.sgrid input:focus-visible+label{outline:2px solid var(--brand);outline-offset:2px}
 .after{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .after p+p{margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .toast{position:fixed;left:50%;bottom:calc(16px + var(--navh));transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:9px 14px;border-radius:4px;z-index:60;transition:transform .2s;font-size:14px;max-width:calc(100% - 24px)}
 .toast{visibility:hidden}
 .toast.on{transform:translate(-50%,0);visibility:visible}
@@ -158,46 +201,35 @@ textarea{min-height:60px}
 <main class="in">
 
   <section class="view on" id="v-today" aria-labelledby="h-today">
-    <div class="try" id="try"><button class="x" type="button" id="try-x">Hide</button><b>Try it:</b>
-      <ol id="try-list">
-        <li data-t="reply">Answer our question about Ben Harris's quote</li>
-        <li data-t="photo">Upload the switchboard photo for Tom &amp; Priya Walsh</li>
-        <li data-t="send">Send us a new job from "Send us work"</li>
-        <li data-t="desk">Switch to "Pocket Backup" at the top to see our side</li>
-      </ol>
+    <p class="muted small" id="try">Demo: tap the buttons to try it. <button class="link-btn" type="button" id="try-x" hidden></button></p>
+    <h1 id="h-today" class="sr">This week</h1>
+    <div class="tiles">
+      <div class="tile you"><b id="n-you">0</b><span>for you to do</span></div>
+      <div class="tile us"><b id="n-us">0</b><span>we're handling</span></div>
     </div>
-    <div style="margin-top:20px">
-      <p class="muted small">Harbour Line Electrical · week of <span id="d-mon"></span></p>
-      <h1 id="h-today"></h1>
-      <p class="lead" id="lead"></p>
+    <div class="sec"><div class="cards" id="todo"></div></div>
+    <div class="sec">
+      <span class="muted small">Money on the way</span>
+      <div class="big" id="m-total"></div>
+      <div class="mbar" id="mbar"></div>
+      <div class="legend" id="legend"></div>
     </div>
     <div class="sec">
-      <h2 id="todo-h">Needs you</h2>
-      <table class="tbl todo"><tbody id="todo"></tbody></table>
-    </div>
-    <div class="sec">
-      <h2><span>Money still to come in</span><span id="m-total"></span></h2>
-      <table class="tbl" id="money"></table>
-    </div>
-    <div class="sec">
-      <h2>Latest from us</h2>
-      <ul class="log" id="log"></ul>
-      <p class="muted small" style="margin-top:8px">We also email you this page every Monday morning.</p>
+      <span class="muted small">Done by us this week</span>
+      <div class="feed" id="log" style="margin-top:8px"></div>
     </div>
   </section>
 
   <section class="view" id="v-jobs" aria-labelledby="h-jobs">
     <h1 id="h-jobs">Jobs</h1>
-    <table class="tbl stack" style="margin-top:14px" id="jobs"></table>
+    <div class="jl" id="jobs" style="margin-top:14px"></div>
   </section>
 
   <section class="view" id="v-send" aria-labelledby="h-send">
     <h1 id="h-send">Send us work</h1>
     <div class="form-wrap" style="margin-top:14px">
       <form id="f-send" novalidate>
-        <label for="s-svc" style="margin-top:0">What do you need?</label>
-        <select id="s-svc"></select>
-        <p class="small muted" id="s-hint" style="margin-top:4px"></p>
+        <div class="sgrid" id="s-svc" role="radiogroup" aria-label="What do you need?"></div>
         <div data-for="job">
           <label for="s-name">Customer</label><input id="s-name" value="Olivia Martin" autocomplete="off">
           <label for="s-sub">Suburb</label><input id="s-sub" value="Tingalpa" autocomplete="off">
@@ -216,15 +248,15 @@ textarea{min-height:60px}
       </form>
       <div>
         <div id="send-out" class="result"></div>
-        <p class="small muted" style="margin-top:18px">Examples: <a href="#" data-ex="site">a simple website</a> · <a href="#" data-ex="crm">a customer follow-up list</a></p>
+        <p class="small" style="margin-top:18px"><a href="#" data-ex="site">Website example</a> · <a href="#" data-ex="crm">CRM example</a></p>
       </div>
     </div>
   </section>
 
   <div class="after">
-    <p>Your jobs, customers and invoices stay in the tools you use now, such as ServiceM8, Tradify or Xero, under your own logins. This app is where you hand work to us and see where it's up to.</p>
-    <p><b style="color:var(--ink)">Want this for your own business?</b> <a href="mailto:qld.pocketbackup@gmail.com?subject=My%20last%205%20jobs&body=Hi%20Pocket%20Backup%2C%0A%0AHere%20are%20my%20last%205%20jobs%20(customer%2C%20job%2C%20install%20date%2C%20where%20it%27s%20up%20to)%3A%0A1.%0A2.%0A3.%0A4.%0A5.%0A">Email us your last 5 jobs</a> and we'll send back this page with your real numbers, free.</p>
-    <p id="install-box">On your phone: Share, then Add to Home Screen (iPhone), or browser menu, then Install app (Android). <button class="btn" id="install-btn" type="button" hidden>Install app</button></p>
+    <a class="btn p" href="mailto:qld.pocketbackup@gmail.com?subject=My%20last%205%20jobs&body=Hi%20Pocket%20Backup%2C%0A%0AHere%20are%20my%20last%205%20jobs%20(customer%2C%20job%2C%20install%20date%2C%20where%20it%27s%20up%20to)%3A%0A1.%0A2.%0A3.%0A4.%0A5.%0A">Try it with my last 5 jobs, free</a>
+    <p style="margin-top:10px">Works with ServiceM8, Tradify and Xero. Your logins stay yours.</p>
+    <p id="install-box">Phone: Share, then Add to Home Screen. <button class="btn" id="install-btn" type="button" hidden>Install app</button></p>
     <p><button class="btn" id="reset" type="button">Reset demo</button></p>
   </div>
 </main>
@@ -257,7 +289,7 @@ function money(n){return "$"+Math.round(n).toLocaleString("en-AU")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(i){return document.getElementById(i)}
 function first(n){return String(n).split(" ")[0]}
-var SEND_IDLE='<b>What happens next</b><p class="muted" style="margin-top:4px">We check it the same day and tell you if anything is missing. You\'ll see it on Today.</p>';
+var SEND_IDLE='<b>We check it the same day.</b><p class="muted" style="margin-top:4px">You\'ll see it on Today.</p>';
 
 var SERVICES=[
   {k:"grid",n:"Grid application (Energex / Ergon)",job:1,install:1},
@@ -318,29 +350,33 @@ function todos(){
 }
 function handled(){return S.jobs.filter(function(j){return !j.need&&j.stage<6}).length+S.reqs.filter(function(r){return (r.status==="new"||r.status==="prog")&&!svc(r.svc).job}).length}
 function renderToday(){
-  var mon=new Date(now); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)); $("d-mon").textContent=fmt(mon);
   var t=todos(), h=handled();
-  $("h-today").textContent=t.length?("You have "+t.length+" thing"+(t.length>1?"s":"")+" to do. We're handling the other "+h+"."):("Nothing needs you. We're handling all "+h+".");
-  $("lead").textContent=t.length?"Each one takes a couple of minutes.":"We'll let you know if anything comes up.";
-  $("todo-h").textContent="Needs you";
-  $("todo").innerHTML=t.length?t.map(function(x){return '<tr><td><b>'+esc(x.what)+'</b><span class="sub">'+esc(x.about)+(x.detail?': "'+esc(x.detail)+'"':'')+'</span></td><td class="r"><button class="btn p" type="button" data-'+x.kind+'="'+x.id+'">'+x.btn+'</button></td></tr>'}).join(""):'<tr><td class="empty">All done.</td></tr>';
+  $("n-you").textContent=t.length; $("n-us").textContent=h;
+  var IC={req:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 13v.01M10 8.5a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.5" stroke-linecap="round"/></svg>',job:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+  $("todo").innerHTML=t.length?t.map(function(x){return '<div class="tcard"><span class="ic" aria-hidden="true">'+IC[x.kind]+'</span><span class="tx"><b>'+esc(x.kind==="req"?"Answer a question":"Add a photo")+'</b><span>'+esc(x.about)+'</span></span><button class="btn p" type="button" data-'+x.kind+'="'+x.id+'">'+x.btn+'</button></div>'}).join(""):'<div class="tcard"><span class="ic" style="background:#e8eef7;color:var(--brand)" aria-hidden="true">✓</span><span class="tx"><b>All done</b><span>Nothing needs you right now</span></span></div>';
   $("b-today").textContent=t.length||"";
-  var J=S.jobs, G=[["Invoiced, not yet paid",function(j){return j.stage===5&&-j.inv<=14}],["Waiting on STC payment",function(j){return j.stage===4}],["Installed, waiting on meter",function(j){return j.stage===3}],["Booked, not yet installed",function(j){return j.stage===1||j.stage===2}]];
-  var total=0, rows="";
-  var over=J.filter(function(j){return j.stage===5&&-j.inv>14});
-  if(over.length){var ov=over.reduce(function(a,j){return a+j.value},0); total+=ov; rows+='<tr><td><span class="st-bad">Overdue</span><span class="sub">'+over.map(function(j){return esc(j.name)}).join(", ")+'. We\'re following these up, so you don\'t need to call anyone.</span></td><td class="r st-bad">'+money(ov)+'</td></tr>'}
-  G.forEach(function(g){var l=J.filter(g[1]); if(!l.length) return; var s=l.reduce(function(a,j){return a+j.value},0); total+=s; rows+='<tr><td>'+g[0]+'<span class="sub">'+l.map(function(j){return esc(j.name)}).join(", ")+'</span></td><td class="r">'+money(s)+'</td></tr>'});
-  $("money").innerHTML="<tbody>"+rows+"</tbody>"; $("m-total").textContent=money(total);
-  $("log").innerHTML=S.log.slice(0,7).map(function(l){return '<li><time>'+(l.t===0?"Today":fmtw(d(l.t)))+'</time><span>'+l.x+'</span></li>'}).join("");
-  $("try").hidden=!!S.hideTry;
-  document.querySelectorAll("#try-list li").forEach(function(li){li.classList.toggle("done",!!S.done[li.dataset.t])});
+  var J=S.jobs, G=[
+    ["Overdue","#a2463e",function(j){return j.stage===5&&-j.inv>14}],
+    ["Invoiced","#4f607a",function(j){return j.stage===5&&-j.inv<=14}],
+    ["STCs","#7d8ca3",function(j){return j.stage===4}],
+    ["Meter","#a9b5c7",function(j){return j.stage===3}],
+    ["Booked","#cfd7e3",function(j){return j.stage===1||j.stage===2}]];
+  var parts=G.map(function(g){return [g[0],g[1],J.filter(g[2]).reduce(function(a,j){return a+j.value},0)]}).filter(function(x){return x[2]>0});
+  var total=parts.reduce(function(a,x){return a+x[2]},0);
+  $("m-total").textContent=money(total);
+  $("mbar").innerHTML=parts.map(function(x){return '<i style="width:'+(x[2]/total*100)+'%;background:'+x[1]+'" title="'+x[0]+'"></i>'}).join("");
+  $("legend").innerHTML=parts.map(function(x){return '<div'+(x[0]==="Overdue"?' class="st-bad"':'')+'><i style="background:'+x[1]+'"></i>'+x[0]+'<b>'+money(x[2])+'</b></div>'}).join("");
+  $("log").innerHTML=S.log.slice(0,4).map(function(l){return '<div><span class="ok" aria-hidden="true">✓</span><span>'+l.x+'</span><time>'+(l.t===0?"Today":fmt(d(l.t)))+'</time></div>'}).join("");
 }
 function renderJobs(){
   var l=S.jobs.slice().sort(function(a,b){return (b.need?1:0)-(a.need?1:0)||a.stage-b.stage});
-  $("jobs").innerHTML='<thead><tr><th>Job</th><th>Where it\'s up to</th><th class="hide-s">Next step</th><th class="hide-s">Who</th></tr></thead><tbody>'+l.map(function(j){
-    var n=STEPS[j.step]||["Done",""], over=j.stage===5&&-j.inv>14, st=j.need?'<span class="st-warn">Needs you</span>':over?'<span class="st-bad">Overdue '+(-j.inv-14)+' days</span>':j.stage===6?'<span class="st-ok">Paid</span>':esc(STAGE[j.stage]);
-    return '<tr class="click" data-open="'+j.id+'" tabindex="0"><td><b>'+esc(j.name)+'</b><span class="sub">#'+j.id+' · '+esc(j.sub)+' · '+esc(j.type)+'</span></td><td>'+st+'</td><td class="hide-s">'+esc(n[0])+'</td><td class="hide-s">'+(n[1]==="us"?"Pocket Backup":n[1]==="you"?"You":esc(n[1]))+'</td></tr>'}).join("")+'</tbody>';
+  $("jobs").innerHTML=l.map(function(j){
+    var over=j.stage===5&&-j.inv>14, n=STEPS.length, done=j.stage===6?n:j.step;
+    var tag=j.need?'<span class="tag st-warn">Needs you</span>':over?'<span class="tag st-bad">Overdue</span>':j.stage===6?'<span class="tag st-ok">Paid</span>':'<span class="tag muted">'+esc(SHORT[j.stage])+'</span>';
+    var bar='<span class="prog" aria-label="'+done+' of '+n+' steps done">'+STEPS.map(function(x,i){return '<i class="'+(i<done?"d":i===done?(j.need?"n":over?"x":""):"")+'"></i>'}).join("")+'</span>';
+    return '<button class="jrow" type="button" data-open="'+j.id+'"><span><b>'+esc(j.name)+'</b><small>'+esc(j.type)+'</small></span>'+bar+tag+'</button>'}).join("");
 }
+var SHORT=["Enquiry","Grid approval","Install","Meter","STCs","Invoiced","Paid"];
 var RSD={new:"New",prog:"In progress",wait:"Waiting on electrician",done:"Done"};
 function renderDesk(){
   var o={new:0,prog:1,wait:2,done:3}, l=S.reqs.slice().sort(function(a,b){return o[a.status]-o[b.status]||b.t-a.t});
@@ -406,10 +442,12 @@ function setRole(r){$("app-sparky").hidden=r!=="sparky";$("app-desk").hidden=r!=
 document.querySelectorAll(".role button").forEach(function(b){b.addEventListener("click",function(){closeDrawer();setRole(b.dataset.role);window.scrollTo(0,0)})});
 
 var photos=[];
-$("s-svc").innerHTML=SERVICES.map(function(s){return '<option value="'+s.k+'">'+esc(s.n)+'</option>'}).join("");
-function cur(){return svc($("s-svc").value)}
+var SVC_ICON={"grid": "<path d=\"M13 3 6 13h5l-1 8 7-10h-5z\"/>", "stc": "<path d=\"M6 3h9l3 3v15H6z\"/><path d=\"M9 11h6M9 15h6\"/>", "quote": "<path d=\"M5 4h14v16H5z\"/><path d=\"M8 8h8M8 12h8M8 16h4\"/>", "invoice": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v10M14.5 9.5c0-1-1-1.7-2.5-1.7s-2.5.7-2.5 1.8c0 2.6 5 1.4 5 4 0 1.1-1 1.9-2.5 1.9s-2.5-.8-2.5-1.8\"/>", "website": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"1\"/><path d=\"M3 9h18\"/>", "crm": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><path d=\"M3.5 19a5.5 5.5 0 0 1 11 0M16 7h5M16 11h5M17 15h4\"/>"};
+var SVC_SHORT={"grid": "Grid application", "stc": "STC paperwork", "quote": "Quote", "invoice": "Invoice and follow-up", "website": "Website", "crm": "CRM"};
+$("s-svc").innerHTML=SERVICES.map(function(s,i){return '<input type="radio" name="svc" id="sv-'+s.k+'" value="'+s.k+'"'+(i===0?' checked':'')+'><label for="sv-'+s.k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+SVC_ICON[s.k]+'</svg>'+SVC_SHORT[s.k]+'</label>'}).join("");
+function cur(){var c=document.querySelector('input[name="svc"]:checked');return svc(c?c.value:"grid")}
 function syncForm(){var s=cur();document.querySelector('[data-for="job"]').hidden=!s.job;document.querySelector('[data-for="install"]').hidden=!s.install;
-  $("s-note-l").textContent=s.job?"Notes (optional)":"What do you need?";$("s-note").placeholder=s.hint||"e.g. old meter box";$("s-hint").textContent=s.install?"Send it as soon as the job is booked. Photos can come after the install.":""}
+  $("s-note-l").textContent=s.job?"Notes (optional)":"What do you need?";$("s-note").placeholder=s.hint||"e.g. old meter box"}
 $("s-svc").addEventListener("change",syncForm);
 $("add-photo").addEventListener("click",function(){var n=["Switch-board","Meter box","Roof","Inverter"];if(photos.length>=4)return;photos.push(n[photos.length]);$("photos").innerHTML=photos.map(function(p){return '<div class="ph">'+p+'</div>'}).join("")});
 $("f-send").addEventListener("submit",function(e){e.preventDefault();
@@ -417,10 +455,10 @@ $("f-send").addEventListener("submit",function(e){e.preventDefault();
   if(!s.job&&!note){$("s-note").focus();toast("Add a line about what you need");return}
   var name=s.job?($("s-name").value.trim()||"New customer"):"", sub=s.job?($("s-sub").value.trim()||"Brisbane"):"", type=$("s-type").value, date=$("s-date").value;
   var r={id:"R-"+(S.n.req++),svc:s.k,cust:name,sub:sub,note:((s.job?type+". ":"")+note).trim(),status:"new",t:0}; if(photos.length) r.photos=photos.slice(); S.reqs.push(r);
-  var out='<b>Sent ('+r.id+')</b><p style="margin-top:4px">'+esc(s.n)+(name?' for '+esc(name):'')+'.</p>';
+  var out='<b>Sent: '+esc(SVC_SHORT[s.k])+(name?', '+esc(name):'')+'</b>';
   if(s.install){var id=String(S.n.job++);
     S.jobs.push({id:id,name:name,sub:sub,type:type,value:0,stage:1,step:1,need:photos.length<2?"Switchboard and meter photos":undefined});
-    out+='<ul><li>Customer and address'+(date?', install '+fmtw(new Date(date+"T09:00")):'')+': received</li><li>'+(photos.length>=2?photos.length+' photos: received':'Switchboard and meter photos: add them after the install')+'</li><li>NMI: missing. We\'ll get it from '+esc(first(name))+'\'s power bill, you don\'t need to do anything.</li></ul>';
+    out+='<div class="feed" style="margin-top:8px"><div><span class="ok">✓</span>Customer and address</div>'+(date?'<div><span class="ok">✓</span>Install '+fmt(new Date(date+"T09:00"))+'</div>':'')+(photos.length>=2?'<div><span class="ok">✓</span>'+photos.length+' photos</div>':'<div><span class="ok" style="background:#f7efe2;color:var(--warn)">!</span>Photos: add after the install</div>')+'<div><span class="ok">✓</span>NMI: we\'ll get it from the customer</div></div>';
   } else out+='<p class="muted" style="margin-top:4px">We\'ll reply on Today.</p>';
   $("send-out").innerHTML=out; tick("send"); save(); renderAll(); toast("Sent");
   $("send-out").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -441,7 +479,7 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer();if(e.key==="Enter"&&e.target.matches&&e.target.matches("tr[data-open],tr[data-dreq]"))e.target.click()});
 $("scrim").addEventListener("click",closeDrawer);
-$("try-x").addEventListener("click",function(){S.hideTry=true;save();renderToday()});
+
 $("reset").addEventListener("click",function(){S=seed();save();photos=[];$("photos").innerHTML="";$("send-out").innerHTML=SEND_IDLE;closeDrawer();renderAll();show("today");toast("Demo reset")});
 var tm;function toast(s){var t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){t.classList.remove("on")},2600)}
 
