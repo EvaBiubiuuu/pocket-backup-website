@@ -1,5 +1,5 @@
 // Pocket Backup demo: cache the app shell so it opens offline once installed.
-const CACHE = "pb-demo-v1";
+const CACHE = "pb-demo-v2";
 const FILES = ["/demo/", "/demo/index.html", "/demo/logo.svg", "/demo/favicon.svg", "/demo/icon-192.png", "/demo/manifest.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
