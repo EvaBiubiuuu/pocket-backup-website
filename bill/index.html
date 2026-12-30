@@ -60,6 +60,9 @@ main{padding:32px 0 64px}
 .done-ic{width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin-bottom:14px}
 .done-ic svg{width:28px;height:28px}
 details{margin-top:18px;font-size:15px}
+.demo-strip{background:#f4f6f9;color:#5b6980;font-size:13px;text-align:center;padding:7px 12px;border-bottom:1px solid #dfe4ec}
+.bn{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}.bn img{height:36px;width:36px}
+.pw{color:var(--muted);text-decoration:none}
 summary{cursor:pointer;color:var(--brand);font-weight:600}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
 td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap}
@@ -69,7 +72,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13px;color:var(
 </style>
 </head>
 <body>
-<header><div class="in"><a href="/" aria-label="Pocket Backup home"><img src="/brand/pocket-backup-logo.svg" alt="Pocket Backup"></a><a class="small" href="/app/">Client login</a></div></header>
+<div class="demo-strip" id="demo-strip" hidden>Example page for a made-up business. Your own logo, name and email go here.</div>
+<header><div class="in" id="hdr"><a href="/" aria-label="Pocket Backup home"><img src="/brand/pocket-backup-logo.svg" alt="Pocket Backup"></a><a class="small" href="/app/">Client login</a></div></header>
 <main class="in">
 
   <!-- 1. drop -->
@@ -83,7 +87,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13px;color:var(
     </div>
     <input type="file" id="file" accept="application/pdf,image/*" hidden>
     <div class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>The bill is read on this device. It is never uploaded or saved, and it is gone when you close the page.</span></div>
-    <p class="small muted" style="margin-top:22px">No bill handy? <button class="link" type="button" id="sample">Try a made-up sample bill</button></p>
+    <p class="small muted" id="sample-p" style="margin-top:22px">No bill handy? <button class="link" type="button" id="sample">Try a made-up sample bill</button></p>
   </section>
 
   <!-- 2. reading -->
@@ -113,17 +117,35 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13px;color:var(
       <button class="btn p full" type="button" id="copy">Copy the details</button>
       <a class="btn full" id="handoff" href="#">Have Pocket Backup lodge it for you</a>
     </div>
+    <p class="small muted" id="who" hidden></p>
     <details id="more"><summary>More from the bill</summary><div id="extra"></div></details>
     <p class="small muted center" style="margin-top:22px"><button class="link" type="button" data-restart>Read another bill</button></p>
   </section>
 
 </main>
-<footer><div class="in">Pocket Backup · made for electricians and solar installers · <a href="/privacy.html">Privacy</a></div></footer>
+<footer><div class="in" id="ftr">Pocket Backup · made for electricians and solar installers · <a href="/privacy.html">Privacy</a></div></footer>
 
+<script src="/bill/brands.js"></script>
 <script src="/bill/parse.js"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const B = window.PB_BRAND;
+if(B){
+  const r=document.documentElement.style;r.setProperty("--brand",B.color);r.setProperty("--brand-2",`color-mix(in srgb, ${B.color} 35%, white)`);
+  document.title=`Send your power bill · ${B.name}`;
+  $("demo-strip").hidden=!B.demo;
+  $("hdr").innerHTML=`<span class="bn"><img src="${esc(B.logo)}" alt="">${esc(B.name)}</span>`+(B.phone?`<a class="small" href="tel:${esc(B.phone.replace(/\s/g,""))}">${esc(B.phone)}</a>`:"");
+  $("h-drop").textContent="Send us your power bill for your solar connection";
+  document.querySelector("#s-drop .lead").textContent=`${B.name} needs a few details from it to apply to your electricity network for you. It takes about a minute.`;
+  $("sample-p").hidden=!B.demo;
+  $("h-done").textContent="Last step: send it to us";
+  $("handoff").textContent=`Send to ${B.name}`;$("handoff").classList.add("p");$("copy").classList.remove("p");
+  $("handoff").parentNode.prepend($("handoff"));
+  $("who").hidden=false;
+  $("who").textContent=`This opens an email to ${B.name} with the details above. Your bill itself is not sent. ${B.name} uses Pocket Backup to prepare the paperwork, so Pocket Backup will see these details too. Nobody else gets them.`;
+  $("ftr").innerHTML=`${esc(B.name)}${B.licence?" · "+esc(B.licence):""} · <a class="pw" href="/">Powered by Pocket Backup</a> · <a href="/privacy.html">Privacy</a>`;
+}
 let R = null; // the current result; lives only in this page's memory
 
 function go(step){document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",s.id===step));window.scrollTo(0,0)}
@@ -220,6 +242,7 @@ function showDone(){
   const other=R.fields.filter(x=>!MAIN.includes(x.key)&&x.value);
   $("extra").innerHTML='<table>'+other.map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.value)}</td></tr>`).join("")+R.usage.map(u=>`<tr><td>${esc(u.label)}</td><td>${u.kwh.toLocaleString("en-AU")} kWh</td></tr>`).join("")+"</table>";
   $("more").hidden=!other.length&&!R.usage.length;
+  if(B){$("handoff").href="mailto:"+B.email+"?subject="+encodeURIComponent("My power bill details: "+(f("address").value||""))+"&body="+encodeURIComponent("Hi "+B.name+",\n\nHere are the details from my power bill for the solar connection.\n\n"+plain()+"\n\nThanks");go("s-done");return}
   $("handoff").href="mailto:qld.pocketbackup@gmail.com?subject="+encodeURIComponent("Grid application: "+(f("address").value||"new job"))+"&body="+encodeURIComponent("Hi Pocket Backup,\n\nPlease lodge the grid application for this job.\n\n"+plain()+"\n\nSystem (panels, inverter, battery):\nInstall date:\n\nThanks");
   go("s-done");
 }
