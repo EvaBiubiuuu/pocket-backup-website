@@ -1,2 +1,13 @@
 [build]
   publish = "."
+
+[[headers]]
+  for = "/bill/vendor/*.mjs"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"
+
+# A business's own bill page: /for/<key> shows /bill/ with their logo and name
+[[redirects]]
+  from = "/for/*"
+  to = "/bill/index.html"
+  status = 200
