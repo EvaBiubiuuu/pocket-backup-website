@@ -4,6 +4,9 @@
  * (qld.pocketbackup@gmail.com). Never install it in a personal or EPP account.
  *
  * What it does
+ *   - Electricians log in on the website (/app/) with their email and a 6-digit
+ *     code this script emails them. No passwords. Only emails listed in the
+ *     "Clients" sheet can log in; a session lasts 90 days on that phone.
  *   - The electrician app (/app/) sends new work here (doPost).
  *   - Each request becomes a row in the "Requests" sheet, photos go to Drive,
  *     and a notification email (with the photos attached) lands in this Gmail
@@ -42,6 +45,7 @@ function setup() {
   sheet_(ss, 'Clients', ['token', 'business', 'contact_name', 'email', 'active']);
   sheet_(ss, 'Requests', REQ_HEAD);
   sheet_(ss, 'Log', ['time', 'token', 'text']);
+  sheet_(ss, 'Sessions', ['session_hash', 'token', 'created', 'expires']);
   var c = ss.getSheetByName('Clients');
   if (c.getLastRow() < 2) {
     c.appendRow([newToken_(), 'Harbour Line Electrical (TEST)', 'Dan', me_(), 'yes']);
@@ -56,26 +60,17 @@ function setup() {
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Pocket Backup')
-    .addItem('Show app links', 'showLinks')
     .addItem('Sync status from Gmail now', 'syncFromGmail')
     .addToUi();
 }
 
-/** Shows each client's private app link. Set APP_URL once in Project settings > Script properties. */
-function showLinks() {
-  var app = PropertiesService.getScriptProperties().getProperty('APP_URL') || 'https://pocket-backup.netlify.app/app/';
-  var api = ScriptApp.getService().getUrl();
-  var lines = rows_('Clients').filter(function (r) { return r.active !== 'no'; }).map(function (r) {
-    return r.business + ':\n' + app + '?k=' + r.token + '&api=' + encodeURIComponent(api);
-  });
-  SpreadsheetApp.getUi().alert(lines.join('\n\n') || 'No clients yet.');
-}
-
 /* ---------- web app ---------- */
 
+var SIGNED_OUT = { error: 'Please log in again.', signedOut: true };
+
 function doGet(e) {
-  var client = client_(e && e.parameter && e.parameter.k);
-  if (!client) return json_({ error: 'This link is not active. Ask Pocket Backup for a new one.' });
+  var client = session_(e && e.parameter && e.parameter.s);
+  if (!client) return json_(SIGNED_OUT);
   return json_(state_(client));
 }
 
@@ -84,8 +79,11 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var data = JSON.parse(e.postData.contents);
-    var client = client_(data.k);
-    if (!client) return json_({ error: 'This link is not active. Ask Pocket Backup for a new one.' });
+    if (data.action === 'code') return json_(sendCode_(data.email));
+    if (data.action === 'verify') return json_(verify_(data.email, data.code));
+    if (data.action === 'logout') { endSession_(data.s); return json_({ ok: true }); }
+    var client = session_(data.s);
+    if (!client) return json_(SIGNED_OUT);
     if (data.action === 'submit') submit_(client, data);
     else if (data.action === 'answer') answer_(client, data);
     else return json_({ error: 'Unknown action' });
@@ -95,6 +93,65 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- login: emailed 6-digit code, no passwords ---------- */
+
+function sendCode_(email) {
+  email = String(email || '').trim().toLowerCase();
+  var ok = { ok: true }; // same answer whether or not the email is a client, so nobody can test addresses
+  var client = rows_('Clients').filter(function (r) { return r.email.trim().toLowerCase() === email && r.active !== 'no'; })[0];
+  if (!client) return ok;
+  var cache = CacheService.getScriptCache(), rk = 'r:' + email, sent = +(cache.get(rk) || 0);
+  if (sent >= 5) return ok; // at most 5 codes an hour per email
+  cache.put(rk, String(sent + 1), 3600);
+  var code = String(Math.floor(100000 + Math.random() * 900000));
+  cache.put('c:' + email, JSON.stringify({ h: hash_(code), n: 0 }), 600);
+  MailApp.sendEmail(email, 'Your Pocket Backup code: ' + code,
+    'Your login code is ' + code + '\n\nIt works for 10 minutes. If you did not ask for it, ignore this email.\n\nPocket Backup',
+    { name: 'Pocket Backup' });
+  return ok;
+}
+
+function verify_(email, code) {
+  email = String(email || '').trim().toLowerCase();
+  var cache = CacheService.getScriptCache(), key = 'c:' + email, rec = JSON.parse(cache.get(key) || 'null');
+  var bad = { error: 'That code is wrong or has expired. Ask for a new one.' };
+  if (!rec) return bad;
+  if (rec.h !== hash_(String(code || '').trim())) {
+    rec.n++;
+    if (rec.n >= 5) cache.remove(key); else cache.put(key, JSON.stringify(rec), 600);
+    return bad;
+  }
+  cache.remove(key);
+  var client = rows_('Clients').filter(function (r) { return r.email.trim().toLowerCase() === email && r.active !== 'no'; })[0];
+  if (!client) return bad;
+  var s = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  var now = new Date();
+  SpreadsheetApp.getActive().getSheetByName('Sessions').appendRow([hash_(s), client.token, now, new Date(now.getTime() + 90 * 86400000)]);
+  var out = state_(client);
+  out.session = s;
+  return out;
+}
+
+function session_(s) {
+  if (!s) return null;
+  var h = hash_(s), now = Date.now();
+  var r = rows_('Sessions').filter(function (x) { return x.session_hash === h && new Date(x.expires).getTime() > now; })[0];
+  return r ? client_(r.token) : null;
+}
+
+function endSession_(s) {
+  if (!s) return;
+  var sh = SpreadsheetApp.getActive().getSheetByName('Sessions'), h = hash_(s);
+  var v = sh.getDataRange().getValues();
+  for (var i = v.length - 1; i >= 1; i--) if (v[i][0] === h) sh.deleteRow(i + 1);
+}
+
+function hash_(x) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(x)).map(function (b) {
+    return ('0' + (b & 255).toString(16)).slice(-2);
+  }).join('');
 }
 
 /* ---------- actions ---------- */

@@ -146,6 +146,9 @@ textarea{min-height:60px}
 .stepper b{font-family:var(--fh);font-size:22px;min-width:64px;text-align:center}
 .we{margin-top:14px;padding:12px;border-radius:8px;background:var(--soft);font-size:14px}
 .we ul{margin:6px 0 0;padding-left:18px}
+body.out nav.tabs,body.out #app-sparky .view:not(#v-login),body.out .after{display:none!important}
+body.out #v-login{display:block!important}
+.lg{max-width:380px;margin:0 auto;padding-top:28px}
 .tcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px}
 .tcard .ic{width:40px;height:40px;border-radius:8px;background:#f7efe2;color:var(--warn);display:grid;place-items:center;flex:none}
 .tcard .ic svg{width:22px;height:22px}
@@ -291,6 +294,16 @@ body{background:#fff}
 </nav>
 <main class="in">
 
+  <section class="view" id="v-login" aria-labelledby="h-login"><div class="lg">
+    <img src="/demo/logo.svg" alt="Pocket Backup" style="height:40px">
+    <h1 id="h-login" style="margin-top:22px">Log in</h1>
+    <p class="muted" style="margin-top:6px">We email you a 6-digit code. No password to remember.</p>
+    <form id="f-email" novalidate><label for="l-email">Your email</label><input id="l-email" type="email" autocomplete="email" inputmode="email"><button class="btn p" style="width:100%;margin-top:12px;padding:10px" type="submit">Email me a code</button></form>
+    <form id="f-code" novalidate hidden><p style="margin-top:14px">Code sent to <b id="l-sent"></b>.</p><label for="l-code">6-digit code</label><input id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font-size:22px;letter-spacing:.3em"><button class="btn p" style="width:100%;margin-top:12px;padding:10px" type="submit">Log in</button><button class="btn" style="width:100%;margin-top:8px" type="button" id="l-back">Use a different email</button></form>
+    <p class="small muted" id="l-hint" style="margin-top:12px"></p>
+    <p class="small muted" style="margin-top:18px">Not a client yet? <a href="/#contact">Get in touch</a></p>
+  </div></section>
+
   <section class="view on" id="v-today" aria-labelledby="h-today">
     <div class="appbar"><span class="av" aria-hidden="true" id="me-av"></span><div><b id="me-hi">G'day</b><span id="me-biz"></span></div><span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></span></div>
     <h1 id="h-today" class="sr">This week</h1>
@@ -348,6 +361,7 @@ body{background:#fff}
 
   <div class="after">
     <p id="install-box">Phone: Share, then Add to Home Screen. <button class="btn" id="install-btn" type="button" hidden>Install app</button></p>
+    <p><button class="btn" id="logout" type="button">Log out</button></p>
   </div>
 </main>
 </div>
@@ -388,45 +402,78 @@ var STEPS=[
   ["Completion paperwork to network","us"],["Meter changed","retailer"],["STC paperwork lodged","us"],["STC payment received","STC agent"],["Invoice sent","us"],["Paid","customer"]
 ];
 var STAGE=["Enquiry","Waiting on grid approval","Install booked","Waiting on meter","Waiting on STCs","Invoiced","Paid"];
-/* LIVE: data comes from the Pocket Backup backend (Google Apps Script). Nothing here is made up. */
+/* LIVE: data comes from the Pocket Backup back end (Google Apps Script).
+   Login = email + 6-digit code, no passwords. Change API_DEFAULT to the back end's web-app URL when it is set up;
+   until then the app runs in demo mode with made-up data kept on this phone only. */
+var API_DEFAULT="demo";
 var Q=new URLSearchParams(location.search);
-function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-if(Q.get("k"))ls("pb-k",Q.get("k"));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 if(Q.get("api"))ls("pb-api",Q.get("api"));
-var API_DEFAULT="";
-var K=Q.get("k")||ls("pb-k"), API=Q.get("api")||ls("pb-api")||API_DEFAULT;
+var API=Q.get("api")||ls("pb-api")||API_DEFAULT, DEMO=API==="demo", SES=ls("pb-s"), EMAIL="";
 var S={jobs:[],reqs:[],log:[],done:{},n:{req:0,job:0},hideTry:true}, ME=null, busy=false;
 function load(){}
 function save(){}
 function initials(s){return String(s||"").split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase()}).join("")}
 function notice(msg){$("todo").innerHTML='<div class="tcard sh"><span class="tx"><b>'+esc(msg)+'</b><span>Email qld.pocketbackup@gmail.com if this keeps happening.</span></span></div>'}
+function signedIn(on){document.body.classList.toggle("out",!on);if(!on){$("f-email").hidden=false;$("f-code").hidden=true;$("l-hint").textContent=DEMO?"Demo mode: any email works, the code is 123456.":""}}
 function apply(o){
-  if(!o||o.error){if(o&&o.error)notice(o.error);return false}
+  if(!o) return false;
+  if(o.signedOut){SES=null;ls("pb-s",null);ls("pb-state",null);signedIn(false);return false}
+  if(o.error){notice(o.error);return false}
+  if(o.session){SES=o.session;ls("pb-s",SES)}
   S.jobs=o.jobs||[];S.reqs=o.reqs||[];S.log=o.log||[];ME=o.client||{};
   var c=ME.contact||"";
   $("me-hi").textContent="G'day"+(c?", "+first(c):"");$("me-biz").textContent=ME.business||"";$("me-av").textContent=initials(c||ME.business);
-  renderAll();
+  signedIn(true); renderAll();
   var hero=document.querySelector("#v-today .hero"); if(hero) hero.hidden=!S.jobs.some(function(j){return j.value>0});
   if(!S.log.length) $("log").innerHTML='<div><span>Nothing yet. Send us your first job.</span></div>';
+  ls("pb-state",JSON.stringify({client:o.client,jobs:o.jobs,reqs:o.reqs,log:o.log}));
   reopen(); return true;
 }
-function url(){return API+(API.indexOf("?")<0?"?":"&")+"k="+encodeURIComponent(K)}
+/* ---- transport: real back end, or the on-phone demo ---- */
+function call(p){
+  if(DEMO) return Promise.resolve(fake(p));
+  if(p){return fetch(API,{method:"POST",body:JSON.stringify(p)}).then(function(r){return r.json()})}
+  return fetch(API+(API.indexOf("?")<0?"?":"&")+"s="+encodeURIComponent(SES),{cache:"no-store"}).then(function(r){return r.json()});
+}
+function fake(p){
+  var F=JSON.parse(ls("pb-fake")||'{"reqs":[],"jobs":[],"log":[],"n":1000}');
+  var RS={grid:1,stc:1}, nm={grid:"Grid application",stc:"STC paperwork",quote:"Quote",invoice:"Invoice and follow-up",website:"Website",crm:"CRM"};
+  function st(){return {ok:true,client:{business:"Harbour Line Electrical (DEMO)",contact:"Dan"},jobs:F.jobs,reqs:F.reqs,log:F.log}}
+  if(p&&p.action==="code") return {ok:true};
+  if(p&&p.action==="verify"){if(String(p.code).trim()!=="123456")return {error:"That code is wrong or has expired. Ask for a new one."};var o=st();o.session="demo";return o}
+  if(p&&p.action==="logout") return {ok:true};
+  if(!p) return st();
+  if(p.action==="submit"){var id="R-"+(++F.n);F.reqs.push({id:id,svc:p.svc,cust:p.cust,sub:p.sub,status:"new",t:0,note:[p.type,p.note].filter(Boolean).join(". "),photos:(p.photos||[]).map(function(_,i){return "Photo "+(i+1)})});
+    if(RS[p.svc])F.jobs.push({id:String(F.n),name:p.cust||"Customer",sub:p.sub,type:p.type||nm[p.svc],value:0,stage:p.svc==="grid"?1:4,step:p.svc==="grid"?1:7});
+    F.log.unshift({t:0,x:"Got your request: "+nm[p.svc].toLowerCase()+(p.cust?" for <b>"+esc(p.cust)+"</b>":"")})}
+  if(p.action==="answer"){F.reqs.forEach(function(r){if(r.id===p.id){r.ans=p.text;r.status="new"}});F.log.unshift({t:0,x:"Got your answer. Working on it"})}
+  ls("pb-fake",JSON.stringify(F)); return st();
+}
 function refresh(){
-  if(!K||!API){notice("Open the link Pocket Backup sent you.");return Promise.resolve(false)}
-  return fetch(url(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(o){if(!o.error)ls("pb-state",JSON.stringify(o));return apply(o)})
-    .catch(function(){toast("Offline. Showing the last update.");return false});
+  if(!SES){signedIn(false);return Promise.resolve(false)}
+  return call(null).then(apply).catch(function(){toast("Offline. Showing the last update.");return false});
 }
 function post(p){
-  if(!K||!API){notice("Open the link Pocket Backup sent you.");return Promise.resolve(false)}
-  p.k=K;
-  return fetch(API,{method:"POST",body:JSON.stringify(p)}).then(function(r){return r.json()}).then(function(o){
-    if(o.error){toast(o.error);return false} ls("pb-state",JSON.stringify(o)); return apply(o);
-  }).catch(function(){toast("Couldn't send. Check your signal and try again.");return false});
+  p.s=SES;
+  return call(p).then(function(o){if(o.error&&!o.signedOut){toast(o.error);return false}return apply(o)})
+    .catch(function(){toast("Couldn't send. Check your signal and try again.");return false});
 }
 function start(){
-  try{var c=JSON.parse(ls("pb-state")||"null");if(c)apply(c)}catch(e){}
-  refresh(); setInterval(refresh,60000);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  if(DEMO){var b=document.createElement("div");b.className="strip";b.textContent="Demo mode: made-up data, kept on this phone only";document.body.insertBefore(b,document.body.firstChild)}
+  if(SES){try{var c=JSON.parse(ls("pb-state")||"null");if(c)apply(c)}catch(e){}}
+  refresh(); setInterval(function(){if(SES)refresh()},60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&SES)refresh()});
+  $("f-email").addEventListener("submit",function(e){e.preventDefault();var em=$("l-email").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$("l-email").focus();toast("Check the email address");return}
+    var b=e.target.querySelector("button");b.disabled=true;
+    call({action:"code",email:em}).then(function(){EMAIL=em;$("f-email").hidden=true;$("f-code").hidden=false;$("l-sent").textContent=em;$("l-code").value="";$("l-code").focus()})
+      .catch(function(){toast("Couldn't reach us. Check your signal.")}).then(function(){b.disabled=false})});
+  $("f-code").addEventListener("submit",function(e){e.preventDefault();var cd=$("l-code").value.replace(/\D/g,"");if(cd.length!==6){$("l-code").focus();toast("Enter the 6 numbers from the email");return}
+    var b=e.target.querySelector('[type="submit"]');b.disabled=true;
+    call({action:"verify",email:EMAIL,code:cd}).then(function(o){if(o.error){toast(o.error);return}apply(o);show("today");toast("Logged in")})
+      .catch(function(){toast("Couldn't reach us. Check your signal.")}).then(function(){b.disabled=false})});
+  $("l-back").addEventListener("click",function(){$("f-code").hidden=true;$("f-email").hidden=false;$("l-email").focus()});
+  $("logout").addEventListener("click",function(){call({action:"logout",s:SES}).catch(function(){});SES=null;ls("pb-s",null);ls("pb-state",null);S.jobs=[];S.reqs=[];S.log=[];closeDrawer();signedIn(false);window.scrollTo(0,0)});
 }
 function shrink(file){return new Promise(function(ok,bad){
   var fr=new FileReader();fr.onerror=bad;fr.onload=function(){var im=new Image();im.onerror=bad;im.onload=function(){
