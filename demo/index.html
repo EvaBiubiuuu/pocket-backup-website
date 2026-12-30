@@ -134,6 +134,21 @@ textarea{min-height:60px}
 .tile.you{background:#f7efe2}.tile.you b{color:var(--warn)}
 .tile.us b{color:var(--brand)}
 .cards{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.saved{display:flex;align-items:center;gap:12px;border-radius:8px;padding:12px 14px;background:#eef3ec;margin-top:12px}
+.saved b{font-family:var(--fh);font-size:22px;color:var(--ok);white-space:nowrap}
+.saved span{font-size:13px;color:var(--muted);line-height:1.3}
+.lines{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.lines td{padding:7px 0;border-bottom:1px solid var(--line)}
+.lines td:last-child{text-align:right;white-space:nowrap}
+.lines tr.tot td{font-weight:600;border-bottom:0;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chips button{border:1px solid #c9cfd8;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.chips button[aria-pressed="true"]{border-color:var(--brand);background:var(--soft);box-shadow:inset 0 0 0 1px var(--brand);font-weight:600}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:4px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1px solid #c9cfd8;background:#fff;font-size:20px;cursor:pointer}
+.stepper b{font-family:var(--fh);font-size:22px;min-width:64px;text-align:center}
+.we{margin-top:14px;padding:12px;border-radius:8px;background:var(--soft);font-size:14px}
+.we ul{margin:6px 0 0;padding-left:18px}
 .tcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px}
 .tcard .ic{width:40px;height:40px;border-radius:8px;background:#f7efe2;color:var(--warn);display:grid;place-items:center;flex:none}
 .tcard .ic svg{width:22px;height:22px}
@@ -301,6 +316,7 @@ body{background:#fff}
       <div class="tile you sh"><b id="n-you">0</b><span>for you to do</span></div>
       <div class="tile us sh"><b id="n-us">0</b><span>we're handling</span></div>
     </div>
+    <div class="saved sh" id="saved" hidden></div>
     <div class="sec"><span class="sech">For you</span><div class="cards" id="todo"></div></div>
     
     <div class="sec">
@@ -375,6 +391,8 @@ var DAY=864e5, now=new Date(); now.setHours(9,0,0,0);
 function d(o){return new Date(now.getTime()+o*DAY)}
 function fmt(t){return new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"})}
 function fmtw(t){return new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}).replace(",","")}
+function hm(m){var h=Math.floor(m/60),r=m%60;return (h?h+" h ":"")+(r||!h?r+" min":"")}
+function wd(n){var t=d(n);while(t.getDay()===0||t.getDay()===6)t=new Date(t.getTime()+DAY);return t}
 function money(n){return "$"+Math.round(n).toLocaleString("en-AU")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(i){return document.getElementById(i)}
@@ -397,6 +415,7 @@ var STEPS=[
 var STAGE=["Enquiry","Waiting on grid approval","Install booked","Waiting on meter","Waiting on STCs","Invoiced","Paid"];
 function seed(){return {
   jobs:[
+    {id:"1043",name:"Jess Taylor",sub:"Manly West",type:"Switchboard upgrade",value:0,stage:2,step:3,today:1},
     {id:"1044",name:"Ben Harris",sub:"Morningside",type:"Battery",value:0,stage:0,step:0},
     {id:"1041",name:"Sarah Nguyen",sub:"Carindale",type:"6.6 kW solar + 10 kWh battery",value:16900,stage:1,step:2,ref:"Energex ref 24-118 552"},
     {id:"1038",name:"Tom & Priya Walsh",sub:"Wynnum",type:"13 kWh battery",value:11400,stage:2,step:4,need:"Switchboard photo after install"},
@@ -409,6 +428,7 @@ function seed(){return {
   ],
   reqs:[
     {id:"R-203",svc:"quote",cust:"Ben Harris",sub:"Morningside",status:"wait",t:-1,note:"Website enquiry, wants a battery.",q:"Which battery should we quote, and at what price per kWh installed?"},
+    {id:"R-202",svc:"quote",cust:"Ravi Patel",sub:"Lota",status:"approve",t:0,note:"Photo of garage wall and switchboard. Wants a 7 kW EV charger.",lines:[["7 kW EV charger, supplied",1290],["Install and 12 m cable run",620],["Test and certificate",0]]},
     {id:"R-201",svc:"grid",cust:"Sarah Nguyen",sub:"Carindale",status:"prog",t:-3,note:"6.6 kW solar + 10 kWh battery."},
     {id:"R-198",svc:"stc",cust:"Mark Davies",sub:"Capalaba",status:"done",t:-8,note:"Install done, photos attached."}
   ],
@@ -420,9 +440,9 @@ function seed(){return {
     {t:-5,x:"Sent completion paperwork for <b>Bayside Cafe</b> to Energex"},
     {t:-6,x:"Lodged STC paperwork for <b>Mark Davies</b>"}
   ],
-  done:{}, n:{req:204,job:1045}, hideTry:false
+  done:{}, n:{req:204,job:1045}, hideTry:false, saved:145
 }}
-var KEY="pb-demo-2", S;
+var KEY="pb-demo-3", S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null} if(!S||!S.jobs) S=seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.addEventListener("storage",function(e){if(e.key===KEY){load();renderAll();reopen()}});
@@ -435,16 +455,21 @@ function short(r){return svc(r.svc).n.split(" (")[0]}
 function todos(){
   var a=[];
   S.reqs.filter(function(r){return r.status==="wait"}).forEach(function(r){a.push({kind:"req",id:r.id,what:"Answer our question",about:short(r)+(r.cust?" for "+r.cust:""),detail:r.q,btn:"Answer"})});
+  S.jobs.filter(function(j){return j.today}).forEach(function(j){a.push({kind:"close",id:j.id,what:"Finish today's job",about:j.name+", "+j.type,btn:"Job done"})});
+  S.reqs.filter(function(r){return r.status==="approve"}).forEach(function(r){a.push({kind:"quote",id:r.id,what:"Check your quote",about:r.cust+", "+money(qtotal(r)),btn:"Check"})});
   S.jobs.filter(function(j){return j.need}).forEach(function(j){a.push({kind:"job",id:j.id,what:j.need,about:j.name+", "+j.sub,btn:"Upload"})});
+  var O={close:0,quote:1,req:2,job:3};a.sort(function(x,y){return O[x.kind]-O[y.kind]});
   return a;
 }
-function handled(){return S.jobs.filter(function(j){return !j.need&&j.stage<6}).length+S.reqs.filter(function(r){return (r.status==="new"||r.status==="prog")&&!svc(r.svc).job}).length}
+function qtotal(r){return (r.lines||[]).reduce(function(a,l){return a+l[1]},0)}
+function handled(){return S.jobs.filter(function(j){return !j.need&&!j.today&&j.stage<6}).length+S.reqs.filter(function(r){return (r.status==="new"||r.status==="prog")&&!svc(r.svc).job}).length}
 function renderToday(){
   var t=todos(), h=handled();
   $("n-you").textContent=t.length; $("n-us").textContent=h;
-  var IC={req:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 13v.01M10 8.5a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.5" stroke-linecap="round"/></svg>',job:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
-  $("todo").innerHTML=t.length?t.map(function(x){return '<div class="tcard sh"><span class="ic" aria-hidden="true">'+IC[x.kind]+'</span><span class="tx"><b>'+esc(x.kind==="req"?"Answer a question":"Add a photo")+'</b><span>'+esc(x.about)+'</span></span><button class="btn p" type="button" data-'+x.kind+'="'+x.id+'">'+x.btn+'</button></div>'}).join(""):'<div class="tcard sh"><span class="ic" style="background:#e8eef7;color:var(--brand)" aria-hidden="true">✓</span><span class="tx"><b>All done</b><span>Nothing needs you right now</span></span></div>';
+  var IC={req:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 13v.01M10 8.5a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.5" stroke-linecap="round"/></svg>',close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',quote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>',job:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+  $("todo").innerHTML=t.length?t.map(function(x){return '<div class="tcard sh"><span class="ic" aria-hidden="true">'+IC[x.kind]+'</span><span class="tx"><b>'+esc(x.kind==="req"?"Answer a question":x.kind==="job"?"Add a photo":x.what)+'</b><span>'+esc(x.about)+'</span></span><button class="btn p" type="button" data-'+x.kind+'="'+x.id+'">'+x.btn+'</button></div>'}).join(""):'<div class="tcard sh"><span class="ic" style="background:#e8eef7;color:var(--brand)" aria-hidden="true">✓</span><span class="tx"><b>All done</b><span>Nothing needs you right now</span></span></div>';
   $("b-today").textContent=t.length||"";
+  var sv=S.saved||0; $("saved").hidden=!sv; $("saved").innerHTML='<b>'+hm(sv)+'</b><span>of admin we did for you this week, so you didn\'t have to. Estimate.</span>';
   var J=S.jobs, G=[
     ["Overdue","#ff9b90",function(j){return j.stage===5&&-j.inv>14}],
     ["Invoiced","#ffffff",function(j){return j.stage===5&&-j.inv<=14}],
@@ -467,9 +492,9 @@ function renderJobs(){
     return '<button class="jrow sh" type="button" data-open="'+j.id+'"><span><b>'+esc(j.name)+'</b><small>'+esc(j.type)+'</small></span>'+bar+tag+'</button>'}).join("");
 }
 var SHORT=["Enquiry","Grid approval","Install","Meter","STCs","Invoiced","Paid"];
-var RSD={new:"New",prog:"In progress",wait:"Waiting on electrician",done:"Done"};
+var RSD={new:"New",prog:"In progress",wait:"Waiting on electrician",approve:"Waiting for approval",done:"Done"};
 function renderDesk(){
-  var o={new:0,prog:1,wait:2,done:3}, l=S.reqs.slice().sort(function(a,b){return o[a.status]-o[b.status]||b.t-a.t});
+  var o={new:0,prog:1,wait:2,approve:2,done:3}, l=S.reqs.slice().sort(function(a,b){return o[a.status]-o[b.status]||b.t-a.t});
   var n=S.reqs.filter(function(r){return r.status==="new"}).length;
   $("desk-lead").textContent=n?n+" new request"+(n>1?"s":"")+" to pick up.":"No new requests.";
   $("desk").innerHTML='<thead><tr><th>Request</th><th class="hide-s">Client</th><th>Status</th></tr></thead><tbody>'+l.map(function(r){
@@ -480,16 +505,39 @@ function renderAll(){renderToday();renderJobs();renderDesk()}
 var openRef=null;
 function openDrawer(h,ref){openRef=ref;$("drawer").innerHTML=h;$("drawer").classList.add("on");$("scrim").classList.add("on");$("drawer").setAttribute("aria-hidden","false");var c=$("dclose");if(c)c.focus({preventScroll:true})}
 function closeDrawer(){openRef=null;$("drawer").classList.remove("on");$("scrim").classList.remove("on");$("drawer").setAttribute("aria-hidden","true")}
-function reopen(){if(!openRef)return;var r=openRef;if(r[0]==="job")openJob(r[1]);else if(r[0]==="req")openReq(r[1]);else if(r[0]==="dreq")openDesk(r[1])}
+function reopen(){if(!openRef)return;var r=openRef;if(r[0]==="job")openJob(r[1]);else if(r[0]==="req")openReq(r[1]);else if(r[0]==="dreq")openDesk(r[1]);else if(r[0]==="close")openClose(r[1]);else if(r[0]==="quote")openQuote(r[1])}
 var CLOSE='<button class="btn" id="dclose" type="button">Close</button>';
 function openJob(id){
   var j=job(id); if(!j) return;
   var h='<div class="dh"><div><p class="muted small">Job #'+j.id+'</p><h2 style="font-size:18px">'+esc(j.name)+'</h2><p class="muted small">'+esc(j.sub)+' · '+esc(j.type)+(j.value?' · '+money(j.value):'')+(j.ref?' · '+esc(j.ref):'')+'</p></div>'+CLOSE+'</div>';
+  if(j.today) h+='<button class="btn p" style="width:100%;margin-top:14px;padding:10px" type="button" data-close="'+j.id+'">Job done: send the invoice</button>';
   if(j.need) h+='<div style="margin-top:14px"><b>You:</b> '+esc(j.need)+'<div class="photos" style="margin-top:8px"><div class="ph">Switch-board</div></div><button class="btn p" style="margin-top:10px" type="button" data-fix="'+j.id+'">Upload and send</button></div>';
   if(j.stage===5&&-j.inv>14) h+='<p style="margin-top:14px" class="st-bad">Invoice #'+j.id+' is '+(-j.inv-14)+' days overdue.</p><p class="small muted">'+(j.rem!=null?'We sent a reminder on '+fmtw(d(j.rem))+'. If it\'s still unpaid in 7 days we send a second one, and we check with you before anything firmer.':'We\'re sending a reminder today in your business name.')+'</p>';
   h+='<ol class="steps">'+STEPS.map(function(s,i){var done=i<j.step, now=i===j.step&&j.stage<6;
     return '<li class="'+(done?"done":now?"now":"")+'"><span class="m">'+(done?"✓":now?"●":"○")+'</span><span>'+esc(s[0])+'</span><span class="who">'+(s[1]==="us"?"Pocket Backup":s[1]==="you"?"You":esc(s[1]))+'</span></li>'}).join("")+'</ol>';
   openDrawer(h,["job",id]);
+}
+var RATE=110, MAT=[["RCBO",65],["Main switch",48],["Surge protector",185],["New enclosure",240],["Smoke alarm",95],["Cable and sundries",60]];
+var CO=null;
+function openClose(id){var j=job(id);if(!j)return;if(!CO||CO.id!==id)CO={id:id,h:4,m:{"RCBO":6,"Main switch":1,"New enclosure":1,"Cable and sundries":1},ok:true};
+  var lines=[["Labour, "+CO.h+" h at $"+RATE,CO.h*RATE]].concat(MAT.filter(function(m){return CO.m[m[0]]}).map(function(m){return [m[0]+(CO.m[m[0]]>1?" x"+CO.m[m[0]]:""),m[1]*CO.m[m[0]]]}));
+  var tot=lines.reduce(function(a,l){return a+l[1]},0);
+  var h='<div class="dh"><div><p class="muted small">Job #'+j.id+' · '+esc(j.sub)+'</p><h2 style="font-size:18px">Job done: '+esc(j.name)+'</h2></div>'+CLOSE+'</div>';
+  h+='<label>Hours on site</label><div class="stepper"><button type="button" data-hr="-1" aria-label="Less">−</button><b>'+CO.h+' h</b><button type="button" data-hr="1" aria-label="More">+</button></div>';
+  h+='<label>What you used (tap to add, tap again for more)</label><div class="chips">'+MAT.map(function(m){var n=CO.m[m[0]]||0;return '<button type="button" data-mat="'+esc(m[0])+'" aria-pressed="'+(n>0)+'">'+esc(m[0])+(n>1?" x"+n:"")+'</button>'}).join("")+(Object.keys(CO.m).length?'<button type="button" data-mat="">Clear</button>':'')+'</div>';
+  h+='<label><input type="checkbox" id="co-ok" style="width:auto;margin-right:6px"'+(CO.ok?" checked":"")+'>Tested and safe to energise</label>';
+  h+='<table class="lines">'+lines.map(function(l){return '<tr><td>'+esc(l[0])+'</td><td>'+money(l[1])+'</td></tr>'}).join("")+'<tr class="tot"><td>Invoice total</td><td>'+money(tot)+'</td></tr></table>';
+  h+='<div class="we"><b>When you tap Send, we:</b><ul><li>Send the invoice to '+esc(first(j.name))+' today</li><li>Fill in the test certificate from your results for you to sign</li><li>Chase payment at 7 and 14 days</li></ul></div>';
+  h+='<button class="btn p" style="width:100%;margin-top:14px;padding:10px" type="button" data-finish="'+j.id+'" data-total="'+tot+'">Send</button>';
+  openDrawer(h,["close",id]);
+}
+function openQuote(id){var r=req(id);if(!r)return;var tot=qtotal(r);
+  var h='<div class="dh"><div><p class="muted small">'+r.id+' · drafted by Pocket Backup</p><h2 style="font-size:18px">Quote for '+esc(r.cust)+'</h2><p class="muted small">'+esc(r.sub)+' · from your photo and note</p></div>'+CLOSE+'</div>';
+  h+='<table class="lines">'+r.lines.map(function(l){return '<tr><td>'+esc(l[0])+'</td><td>'+(l[1]?money(l[1]):"Included")+'</td></tr>'}).join("")+'<tr class="tot"><td>Total</td><td>'+money(tot)+'</td></tr></table>';
+  h+='<p class="small muted" style="margin-top:8px">Prices from your price list. Valid 30 days.</p>';
+  h+='<button class="btn p" style="width:100%;margin-top:14px;padding:10px" type="button" data-approve="'+r.id+'">Looks right: send it</button>';
+  h+='<label for="chg">Or tell us what to change</label><textarea id="chg" placeholder="e.g. make the cable run 18 m"></textarea><button class="btn" style="margin-top:8px" type="button" data-change="'+r.id+'">Send change</button>';
+  openDrawer(h,["quote",id]);
 }
 function openReq(id){
   var r=req(id); if(!r) return;
@@ -562,12 +610,23 @@ document.addEventListener("click",function(e){
   if(t.id==="dclose"){closeDrawer();return}
   if(D.job){openJob(D.job);return}
   if(D.req){openReq(D.req);return}
+  if(D.close){openClose(D.close);return}
+  if(D.quote){openQuote(D.quote);return}
+  if(D.hr){CO.h=Math.max(1,Math.min(12,CO.h+(+D.hr)));openClose(CO.id);return}
+  if(D.mat!==undefined){if(!D.mat)CO.m={};else CO.m[D.mat]=((CO.m[D.mat]||0)+1)%7;if(!CO.m[D.mat])delete CO.m[D.mat];openClose(CO.id);return}
+  if(D.finish){var jf=job(D.finish),ok=$("co-ok")&&$("co-ok").checked;delete jf.today;jf.value=+D.total;jf.stage=5;jf.step=10;jf.inv=0;CO=null;
+    addLog("Sent invoice #"+jf.id+" to <b>"+esc(jf.name)+"</b>, "+money(jf.value)+". Reminders set for 7 and 14 days");
+    if(ok)addLog("Test certificate for <b>"+esc(jf.name)+"</b> is ready for you to sign");
+    S.saved=(S.saved||0)+35;tick("close");save();renderAll();closeDrawer();show("today");toast("Sent. That took you under a minute");return}
+  if(D.approve){var ra=req(D.approve);ra.status="done";S.saved=(S.saved||0)+30;addLog("Sent your quote to <b>"+esc(ra.cust)+"</b>, "+money(qtotal(ra))+". We'll follow up on "+fmtw(wd(3)));tick("quote");save();renderAll();closeDrawer();toast("Quote sent");return}
+  if(D.change){var rc=req(D.change),xc=($("chg").value||"").trim();if(!xc){$("chg").focus();return}rc.status="prog";rc.ans=xc;addLog("Got your change for <b>"+esc(rc.cust)+"</b>'s quote. New version coming today");save();renderAll();closeDrawer();toast("Sent");return}
   if(D.fix){var j=job(D.fix);delete j.need;j.stage=3;j.step=5;addLog("Got your photo for <b>"+esc(j.name)+"</b>. Sending the completion paperwork to Energex");tick("photo");save();renderAll();openJob(j.id);toast("Photo sent");return}
   if(D.answer){var r=req(D.answer),x=($("ans").value||"").trim();if(!x){$("ans").focus();return}r.ans=x;r.status="prog";addLog("Got your answer for <b>"+esc(r.cust||short(r))+"</b>. Working on it");tick("reply");save();renderAll();closeDrawer();toast("Sent");return}
   if(D.start){var r2=req(D.start);r2.status="prog";addLog("Started on "+esc(short(r2).toLowerCase())+(r2.cust?" for <b>"+esc(r2.cust)+"</b>":""));save();renderAll();openDesk(r2.id);toast("Marked in progress");return}
   if(D.ask){var r3=req(D.ask);r3.q=($("dq").value||"").trim()||askText(r3);r3.status="wait";addLog("Asked you a question about "+esc(short(r3).toLowerCase())+(r3.cust?" for <b>"+esc(r3.cust)+"</b>":""));save();renderAll();openDesk(r3.id);toast("Question sent. It's on their Today screen");return}
   if(D.done){var r4=req(D.done),x4=($("dd").value||"").trim()||doneText(r4);r4.status="done";addLog(esc(x4)+(r4.cust?" (<b>"+esc(r4.cust)+"</b>)":""));save();renderAll();openDesk(r4.id);toast("Done. They can see it on Today");return}
 });
+document.addEventListener("change",function(e){if(e.target.id==="co-ok"&&CO)CO.ok=e.target.checked});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer();if(e.key==="Enter"&&e.target.matches&&e.target.matches("tr[data-open],tr[data-dreq]"))e.target.click()});
 $("scrim").addEventListener("click",closeDrawer);
 
