@@ -1,0 +1,313 @@
+/**
+ * Pocket Backup: job intake backend.
+ * Runs free in Google Apps Script, inside the Pocket Backup Google account
+ * (qld.pocketbackup@gmail.com). Never install it in a personal or EPP account.
+ *
+ * What it does
+ *   - The electrician app (/app/) sends new work here (doPost).
+ *   - Each request becomes a row in the "Requests" sheet, photos go to Drive,
+ *     and a notification email (with the photos attached) lands in this Gmail
+ *     with the label "PB/1 New".
+ *   - Claude checks those emails, then moves each one to another PB label and
+ *     leaves Gmail drafts for Eva. Eva lodges and presses Send.
+ *   - Every 5 minutes syncFromGmail() copies the label back to the sheet, so
+ *     the electrician sees the new status in the app (doGet).
+ *
+ * Status = the PB label on the request's email thread:
+ *   PB/1 New  ->  PB/2 Need info  ->  PB/3 Ready to lodge  ->  PB/4 Lodged  ->  PB/5 Done
+ * When a thread is in "PB/2 Need info", the latest email Eva sent in that thread
+ * is shown to the electrician in the app as "our question".
+ */
+
+var STATUS = ['new', 'needinfo', 'ready', 'lodged', 'done'];
+var LABELS = {
+  'new': 'PB/1 New',
+  'needinfo': 'PB/2 Need info',
+  'ready': 'PB/3 Ready to lodge',
+  'lodged': 'PB/4 Lodged',
+  'done': 'PB/5 Done'
+};
+var SVC = {
+  grid: 'Grid application', stc: 'STC paperwork', quote: 'Quote',
+  invoice: 'Invoice and follow-up', website: 'Website', crm: 'CRM'
+};
+var REQ_HEAD = ['id', 'created', 'token', 'svc', 'customer', 'suburb', 'job_type', 'install_date',
+  'note', 'photo_links', 'status', 'question', 'answer', 'thread_id', 'updated'];
+var MAX_PHOTOS = 8, MAX_ATTACH_BYTES = 18 * 1024 * 1024;
+
+/* ---------- one-time setup: run this once from the editor ---------- */
+
+function setup() {
+  var ss = SpreadsheetApp.getActive();
+  sheet_(ss, 'Clients', ['token', 'business', 'contact_name', 'email', 'active']);
+  sheet_(ss, 'Requests', REQ_HEAD);
+  sheet_(ss, 'Log', ['time', 'token', 'text']);
+  var c = ss.getSheetByName('Clients');
+  if (c.getLastRow() < 2) {
+    c.appendRow([newToken_(), 'Harbour Line Electrical (TEST)', 'Dan', me_(), 'yes']);
+  }
+  Object.keys(LABELS).forEach(function (k) {
+    if (!GmailApp.getUserLabelByName(LABELS[k])) GmailApp.createLabel(LABELS[k]);
+  });
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('syncFromGmail').timeBased().everyMinutes(5).create();
+  folder_();
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Pocket Backup')
+    .addItem('Show app links', 'showLinks')
+    .addItem('Sync status from Gmail now', 'syncFromGmail')
+    .addToUi();
+}
+
+/** Shows each client's private app link. Set APP_URL once in Project settings > Script properties. */
+function showLinks() {
+  var app = PropertiesService.getScriptProperties().getProperty('APP_URL') || 'https://pocket-backup.netlify.app/app/';
+  var api = ScriptApp.getService().getUrl();
+  var lines = rows_('Clients').filter(function (r) { return r.active !== 'no'; }).map(function (r) {
+    return r.business + ':\n' + app + '?k=' + r.token + '&api=' + encodeURIComponent(api);
+  });
+  SpreadsheetApp.getUi().alert(lines.join('\n\n') || 'No clients yet.');
+}
+
+/* ---------- web app ---------- */
+
+function doGet(e) {
+  var client = client_(e && e.parameter && e.parameter.k);
+  if (!client) return json_({ error: 'This link is not active. Ask Pocket Backup for a new one.' });
+  return json_(state_(client));
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var client = client_(data.k);
+    if (!client) return json_({ error: 'This link is not active. Ask Pocket Backup for a new one.' });
+    if (data.action === 'submit') submit_(client, data);
+    else if (data.action === 'answer') answer_(client, data);
+    else return json_({ error: 'Unknown action' });
+    return json_(state_(client));
+  } catch (err) {
+    return json_({ error: 'Could not save. Please try again in a minute.' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ---------- actions ---------- */
+
+function submit_(client, d) {
+  if (!SVC[d.svc]) throw new Error('bad service');
+  var sh = SpreadsheetApp.getActive().getSheetByName('Requests');
+  var id = 'R-' + (1000 + sh.getLastRow());
+  var blobs = [], links = [], size = 0;
+  var photos = (d.photos || []).slice(0, MAX_PHOTOS);
+  if (photos.length) {
+    var dir = sub_(sub_(folder_(), client.business), id + ' ' + clean_(d.cust));
+    photos.forEach(function (p, i) {
+      var blob = Utilities.newBlob(Utilities.base64Decode(p.data), p.type || 'image/jpeg',
+        (i + 1) + ' ' + clean_(p.name || 'photo') + '.jpg');
+      links.push(dir.createFile(blob).getUrl());
+      size += blob.getBytes().length;
+      if (size < MAX_ATTACH_BYTES) blobs.push(blob);
+    });
+  }
+  var now = new Date();
+  var row = {
+    id: id, created: now, token: client.token, svc: d.svc, customer: clean_(d.cust), suburb: clean_(d.sub),
+    job_type: clean_(d.type), install_date: clean_(d.date), note: clean_(d.note, 2000),
+    photo_links: links.join('\n'), status: 'new', question: '', answer: '', thread_id: '', updated: now
+  };
+  sh.appendRow(REQ_HEAD.map(function (h) { return row[h]; }));
+
+  var subject = '[' + id + '] ' + SVC[d.svc] + ' · ' + client.business + (row.customer ? ' · ' + row.customer : '');
+  var body = [
+    'PB-SUBMISSION',
+    'Request: ' + id,
+    'Service: ' + SVC[d.svc],
+    'Client: ' + client.business + ' (' + client.contact_name + ', ' + client.email + ')',
+    'Customer: ' + row.customer,
+    'Suburb: ' + row.suburb,
+    'Job: ' + row.job_type,
+    'Install date: ' + row.install_date,
+    'Notes: ' + row.note,
+    'Photos: ' + (links.length ? '\n' + links.join('\n') : 'none'),
+    '',
+    'Status lives in the PB label on this thread.'
+  ].join('\n');
+  GmailApp.sendEmail(me_(), subject, body, { attachments: blobs, name: 'Pocket Backup app' });
+  var thread = findThread_(id, 5);
+  if (thread) {
+    setLabel_(thread, 'new');
+    update_(id, { thread_id: thread.getId() });
+  }
+  log_(client.token, 'Got your request: ' + SVC[d.svc].toLowerCase() + (row.customer ? ' for <b>' + esc_(row.customer) + '</b>' : ''));
+}
+
+function answer_(client, d) {
+  var r = rows_('Requests').filter(function (x) { return x.id === d.id && x.token === client.token; })[0];
+  if (!r) throw new Error('not found');
+  var text = clean_(d.text, 2000);
+  if (!text) throw new Error('empty');
+  update_(r.id, { answer: text, status: 'new', updated: new Date() });
+  var thread = r.thread_id ? GmailApp.getThreadById(r.thread_id) : findThread_(r.id, 1);
+  if (thread) {
+    // Reply to the first message (sent from this account to itself) so it never goes to anyone else.
+    thread.getMessages()[0].reply('PB-ANSWER\nFrom ' + client.business + ':\n\n' + text);
+    setLabel_(thread, 'new');
+  }
+  log_(client.token, 'Got your answer for <b>' + esc_(r.customer || SVC[r.svc]) + '</b>. Working on it');
+}
+
+/* ---------- Gmail label -> sheet, every 5 minutes ---------- */
+
+function syncFromGmail() {
+  var LOGTEXT = {
+    needinfo: function (r) { return 'Asked you a question about ' + who_(r); },
+    ready: function (r) { return 'Checked everything for ' + who_(r) + '. Preparing the paperwork'; },
+    lodged: function (r) { return 'Lodged ' + SVC[r.svc].toLowerCase() + ' for ' + who_(r); },
+    done: function (r) { return 'Finished ' + SVC[r.svc].toLowerCase() + ' for ' + who_(r); }
+  };
+  rows_('Requests').forEach(function (r) {
+    if (r.status === 'done' && r.thread_id) return;
+    var thread = r.thread_id ? GmailApp.getThreadById(r.thread_id) : findThread_(r.id, 1);
+    if (!thread) return;
+    var patch = {};
+    if (!r.thread_id) { patch.thread_id = thread.getId(); setLabel_(thread, r.status || 'new'); }
+    var st = labelStatus_(thread) || r.status;
+    if (st === 'needinfo') {
+      var q = latestQuestion_(thread);
+      if (q && q !== r.question) patch.question = q;
+    }
+    if (st !== r.status) {
+      patch.status = st;
+      if (LOGTEXT[st]) log_(r.token, LOGTEXT[st](r));
+    }
+    if (Object.keys(patch).length) { patch.updated = new Date(); update_(r.id, patch); }
+  });
+}
+
+/* ---------- state for the app ---------- */
+
+function state_(client) {
+  var now = Date.now(), DAY = 86400000;
+  var RS = { 'new': 'new', needinfo: 'wait', ready: 'prog', lodged: 'prog', done: 'done' };
+  var mine = rows_('Requests').filter(function (r) { return r.token === client.token; });
+  var reqs = mine.map(function (r) {
+    return {
+      id: r.id, svc: r.svc, cust: r.customer, sub: r.suburb, status: RS[r.status] || 'new',
+      t: Math.round((new Date(r.created).getTime() - now) / DAY), note: [r.job_type, r.note].filter(String).join('. '),
+      q: r.status === 'needinfo' ? (r.question || 'We need a bit more information. Check your email.') : '',
+      ans: r.answer, photos: r.photo_links ? r.photo_links.split('\n').map(function (_, i) { return 'Photo ' + (i + 1); }) : undefined
+    };
+  });
+  var jobs = mine.filter(function (r) { return r.svc === 'grid' || r.svc === 'stc'; }).map(function (r) {
+    var i = Math.max(0, STATUS.indexOf(r.status));
+    var grid = r.svc === 'grid';
+    // Step numbers follow the 11 steps in the app: 1 = grid lodged, 2 = approval, 7 = STC lodged, 8 = STC paid.
+    var step = grid ? (i < 3 ? 1 : i === 3 ? 2 : 3) : (i < 3 ? 7 : i === 3 ? 8 : 9);
+    return { id: r.id.replace('R-', ''), name: r.customer || 'Customer', sub: r.suburb, type: r.job_type || SVC[r.svc],
+      value: 0, stage: grid ? (i === 4 ? 2 : 1) : 4, step: step };
+  });
+  var log = rows_('Log').filter(function (l) { return l.token === client.token; }).slice(-20).reverse().map(function (l) {
+    return { t: Math.round((new Date(l.time).getTime() - now) / DAY), x: l.text };
+  });
+  return { ok: true, client: { business: client.business, contact: client.contact_name }, jobs: jobs, reqs: reqs, log: log };
+}
+
+/* ---------- helpers ---------- */
+
+function me_() { return Session.getEffectiveUser().getEmail(); }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function newToken_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 24); }
+function esc_(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function clean_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max || 200); }
+function who_(r) { return r.customer ? '<b>' + esc_(r.customer) + '</b>' : SVC[r.svc].toLowerCase(); }
+
+function sheet_(ss, name, head) {
+  var s = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (s.getLastRow() === 0) { s.appendRow(head); s.setFrozenRows(1); }
+  return s;
+}
+
+function rows_(name) {
+  var v = SpreadsheetApp.getActive().getSheetByName(name).getDataRange().getValues();
+  var head = v.shift();
+  return v.map(function (row) {
+    var o = {};
+    head.forEach(function (h, i) { o[h] = row[i] instanceof Date ? row[i] : String(row[i]); });
+    return o;
+  });
+}
+
+function update_(id, patch) {
+  var sh = SpreadsheetApp.getActive().getSheetByName('Requests');
+  var ids = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (ids[i][0] === id) {
+      Object.keys(patch).forEach(function (k) { sh.getRange(i + 2, REQ_HEAD.indexOf(k) + 1).setValue(patch[k]); });
+      return;
+    }
+  }
+}
+
+function client_(token) {
+  if (!token) return null;
+  return rows_('Clients').filter(function (r) { return r.token === String(token) && r.active !== 'no'; })[0] || null;
+}
+
+function log_(token, text) {
+  SpreadsheetApp.getActive().getSheetByName('Log').appendRow([new Date(), token, text]);
+}
+
+function folder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  var f = DriveApp.createFolder('Pocket Backup jobs');
+  p.setProperty('FOLDER', f.getId());
+  return f;
+}
+
+function sub_(parent, name) {
+  var it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function findThread_(id, tries) {
+  for (var i = 0; i < tries; i++) {
+    var t = GmailApp.search('subject:"[' + id + ']" in:anywhere', 0, 1);
+    if (t.length) return t[0];
+    if (i < tries - 1) Utilities.sleep(2000);
+  }
+  return null;
+}
+
+function setLabel_(thread, status) {
+  Object.keys(LABELS).forEach(function (k) {
+    var l = GmailApp.getUserLabelByName(LABELS[k]);
+    if (!l) return;
+    if (k === status) thread.addLabel(l); else thread.removeLabel(l);
+  });
+}
+
+function labelStatus_(thread) {
+  var names = thread.getLabels().map(function (l) { return l.getName(); });
+  var best = null;
+  STATUS.forEach(function (s) { if (names.indexOf(LABELS[s]) >= 0) best = s; });
+  return best;
+}
+
+/** Latest email Eva actually sent in the thread (not drafts, not app notifications), quoted text removed. */
+function latestQuestion_(thread) {
+  var mine = me_().toLowerCase();
+  var msgs = thread.getMessages().filter(function (m) {
+    var body = m.getPlainBody();
+    return !m.isDraft() && m.getFrom().toLowerCase().indexOf(mine) >= 0 && !/^\s*PB-(SUBMISSION|ANSWER)/.test(body);
+  });
+  if (!msgs.length) return '';
+  var text = msgs[msgs.length - 1].getPlainBody().split(/\r?\n(On .+wrote:|>)/)[0];
+  return text.replace(/\s+\n/g, '\n').trim().slice(0, 600);
+}
