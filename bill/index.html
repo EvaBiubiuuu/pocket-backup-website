@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Free bill reader for grid applications · Pocket Backup</title>
+<meta name="description" content="Drop in a customer's power bill and get the NMI, network, name and address for the grid application. Free. The bill is read on your device and never uploaded.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--brand:#4f607a;--brand-2:#bfcada;--ink:#2b3648;--muted:#5b6980;--line:#dfe4ec;--soft:#f4f6f9;--warn:#8a5a14;--warn-bg:#f7efe2;--bad:#a2463e;--ok:#3d7258;--ok-bg:#eef3ec;
+  --f:"Figtree",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--fh:"Sora",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 var(--f);color:var(--ink);background:#fff}
+a{color:var(--brand)}
+h1,h2{font-family:var(--fh);font-weight:600;line-height:1.2;margin:0}
+h1{font-size:clamp(26px,5vw,34px)}
+h2{font-size:20px}
+.in{max-width:640px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:960px}
+header img{height:30px;display:block}
+header a.small{font-size:14px;text-decoration:none;color:var(--muted)}
+main{padding:32px 0 64px}
+.lead{color:var(--muted);margin-top:10px;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #c9cfd8;background:#fff;border-radius:999px;padding:11px 20px;font:600 16px var(--f);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.full{width:100%}
+.btn:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
+.drop{margin-top:24px;border:2px dashed var(--brand-2);border-radius:20px;background:var(--soft);padding:36px 20px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop.on,.drop:hover{border-color:var(--brand);background:#eef2f8}
+.drop svg{width:48px;height:48px;color:var(--brand)}
+.drop b{display:block;font-size:19px;margin-top:10px}
+.drop span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.safe{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--muted)}
+.safe svg{flex:none;width:20px;height:20px;color:var(--ok);margin-top:1px}
+.step{display:none}.step.on{display:block}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite;margin:40px auto 16px}
+@keyframes s{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:14px auto 0;max-width:280px}.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.fld{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:#fff}
+.fld label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.fld input{width:100%;border:0;border-bottom:1px solid transparent;font:600 18px var(--f);color:var(--ink);padding:4px 0;background:transparent;outline:none}
+.fld input:focus{border-bottom-color:var(--brand)}
+.fld.miss{background:var(--warn-bg);border-color:#ecdcc0}
+.fld.miss input::placeholder{color:var(--warn);font-weight:400}
+.tag{font-weight:600;font-size:12px;white-space:nowrap}
+.tag.found{color:var(--ok)}.tag.worked{color:var(--brand)}.tag.miss{color:var(--warn)}.tag.guess{color:var(--warn)}
+.note{font-size:13px;margin-top:4px}
+.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}
+.flags{margin-top:14px;border-radius:14px;background:var(--warn-bg);padding:12px 14px;font-size:14px;color:var(--warn)}
+.flags p{margin:0}.flags p+p{margin-top:6px}
+.actions{position:sticky;bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 30%);padding:20px 0 12px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:20px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.card dt{color:var(--muted)}.card dd{margin:0;font-weight:600;word-break:break-word}
+.done-ic{width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin-bottom:14px}
+.done-ic svg{width:28px;height:28px}
+details{margin-top:18px;font-size:15px}
+summary{cursor:pointer;color:var(--brand);font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap}
+.small{font-size:14px}.muted{color:var(--muted)}
+.stack>*+*{margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="/" aria-label="Pocket Backup home"><img src="/brand/pocket-backup-logo.svg" alt="Pocket Backup"></a><a class="small" href="/app/">Client login</a></div></header>
+<main class="in">
+
+  <!-- 1. drop -->
+  <section class="step on" id="s-drop" aria-labelledby="h-drop">
+    <h1 id="h-drop">Drop in a power bill. Get the grid application details.</h1>
+    <p class="lead">NMI, network, name and address in about 10 seconds. Free, no sign-up.</p>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a bill: PDF or photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M12 10v7M9 13l3-3 3 3"/></svg>
+      <b>Drop the bill here</b>
+      <span>or tap to choose a PDF or take a photo</span>
+    </div>
+    <input type="file" id="file" accept="application/pdf,image/*" hidden>
+    <div class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>The bill is read on this device. It is never uploaded or saved, and it is gone when you close the page.</span></div>
+    <p class="small muted" style="margin-top:22px">No bill handy? <button class="link" type="button" id="sample">Try a made-up sample bill</button></p>
+  </section>
+
+  <!-- 2. reading -->
+  <section class="step center" id="s-read" aria-live="polite">
+    <div class="spin" aria-hidden="true"></div>
+    <h2 id="r-title">Reading the bill</h2>
+    <p class="muted small" id="r-sub"></p>
+    <div class="bar"><i id="r-bar"></i></div>
+  </section>
+
+  <!-- 3. check -->
+  <section class="step" id="s-check" aria-labelledby="h-check">
+    <h1 id="h-check">Check these details</h1>
+    <p class="lead" id="c-lead">Fix anything that's wrong. Tap a value to change it.</p>
+    <div id="flags"></div>
+    <div id="fields"></div>
+    <div class="actions"><button class="btn p full" type="button" id="confirm">All correct</button></div>
+    <p class="small muted center"><button class="link" type="button" data-restart>Read a different bill</button></p>
+  </section>
+
+  <!-- 4. done -->
+  <section class="step" id="s-done" aria-labelledby="h-done">
+    <div class="done-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <h1 id="h-done">Ready for the grid application</h1>
+    <div class="card"><dl id="summary"></dl></div>
+    <div class="stack" style="margin-top:18px">
+      <button class="btn p full" type="button" id="copy">Copy the details</button>
+      <a class="btn full" id="handoff" href="#">Have Pocket Backup lodge it for you</a>
+    </div>
+    <details id="more"><summary>More from the bill</summary><div id="extra"></div></details>
+    <p class="small muted center" style="margin-top:22px"><button class="link" type="button" data-restart>Read another bill</button></p>
+  </section>
+
+</main>
+<footer><div class="in">Pocket Backup · made for electricians and solar installers · <a href="/privacy.html">Privacy</a></div></footer>
+
+<script src="/bill/parse.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let R = null; // the current result; lives only in this page's memory
+
+function go(step){document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",s.id===step));window.scrollTo(0,0)}
+function progress(t,sub,p){$("r-title").textContent=t;$("r-sub").textContent=sub||"";$("r-bar").style.width=Math.round((p||0)*100)+"%"}
+
+/* ---------- reading ---------- */
+let pdfjs=null;
+async function pdfLib(){if(!pdfjs){pdfjs=await import("/bill/vendor/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc="/bill/vendor/pdf.worker.min.mjs"}return pdfjs}
+async function pdfText(buf){
+  const lib=await pdfLib(), doc=await lib.getDocument({data:buf}).promise, out=[];
+  for(let p=1;p<=Math.min(doc.numPages,4);p++){
+    const page=await doc.getPage(p), tc=await page.getTextContent(), rows=new Map();
+    tc.items.forEach(it=>{if(!it.str.trim())return;const y=Math.round(it.transform[5]/3)*3;if(!rows.has(y))rows.set(y,[]);rows.get(y).push([it.transform[4],it.str])});
+    [...rows.keys()].sort((a,b)=>b-a).forEach(y=>out.push(rows.get(y).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("   ")));
+  }
+  return {doc,text:out.join("\n")};
+}
+async function pdfImages(doc){
+  const imgs=[];
+  for(let p=1;p<=Math.min(doc.numPages,2);p++){
+    const page=await doc.getPage(p), vp=page.getViewport({scale:2.5}), c=document.createElement("canvas");
+    c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;imgs.push(c);
+  }
+  return imgs;
+}
+let ocrWorker=null;
+function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
+async function ocr(images){
+  if(!window.Tesseract) await loadScript("/bill/vendor/tesseract.min.js");
+  if(!ocrWorker){
+    progress("Getting the reader ready","First time only: about 10 MB. After that it's quick.",0.1);
+    ocrWorker=await Tesseract.createWorker("eng",1,{workerPath:"/bill/vendor/worker.min.js",corePath:"/bill/vendor/",langPath:"/bill/vendor/",gzip:false,
+      logger:m=>{if(m.status==="recognizing text")progress("Reading the photo","Photos take 10 to 40 seconds.",0.3+0.7*m.progress)}});
+  }
+  let text="";
+  for(const im of images){const {data}=await ocrWorker.recognize(im);text+=data.text+"\n"}
+  return text;
+}
+async function shrinkImage(file){
+  const url=URL.createObjectURL(file), im=new Image();
+  await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad;im.src=url});
+  const m=2600,f=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+  c.width=Math.round(im.naturalWidth*f);c.height=Math.round(im.naturalHeight*f);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);return c;
+}
+async function read(file){
+  go("s-read");progress("Reading the bill","",0.05);
+  try{
+    let text="",photo=false;
+    if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+      const {doc,text:t}=await pdfText(await file.arrayBuffer());text=t;
+      if(text.replace(/\s/g,"").length<150){photo=true;progress("This PDF is a scan","Reading it like a photo.",0.15);text=await ocr(await pdfImages(doc))}
+    }else if(file.type.startsWith("image/")){photo=true;text=await ocr([await shrinkImage(file)])}
+    else throw new Error("type");
+    progress("Picking out the details","",1);
+    R=BillParse.parseBill(text);R.photo=photo;
+    showCheck();
+  }catch(e){
+    console.error(e);go("s-drop");
+    alert(e.message==="type"?"Please choose a PDF or a photo of the bill.":"Sorry, that bill couldn't be read. Try the PDF from the retailer's email, or a sharper photo.");
+  }
+}
+
+/* ---------- check ---------- */
+const MAIN=["nmi","dnsp","name","address","meter","solar"];
+const HOW={found:["found","From the bill"],"worked out":["worked","Worked out from the NMI"],guessed:["guess","Best guess: check it"],missing:["miss","Not on the bill"]};
+function f(key){return R.fields.find(x=>x.key===key)}
+function showCheck(){
+  const fl=R.flags.filter(x=>!/passes the official/.test(x));
+  $("flags").innerHTML=fl.length?'<div class="flags">'+fl.map(x=>"<p>"+esc(x)+"</p>").join("")+"</div>":"";
+  $("c-lead").textContent=R.photo?"Read from a photo, so check every number carefully.":"Fix anything that's wrong. Tap a value to change it.";
+  $("fields").innerHTML=MAIN.map(k=>{const x=f(k),h=HOW[x.how]||HOW.found;
+    const nmiNote=k==="nmi"&&x.value?nmiCheck(x.value):"";
+    return `<div class="fld${x.how==="missing"?" miss":""}"><label for="f-${k}"><span>${esc(x.label)}</span><span class="tag ${h[0]}">${h[1]}</span></label>
+      <input id="f-${k}" data-k="${k}" value="${esc(x.value)}" placeholder="${x.how==="missing"?"Type it in, or leave for later":""}" ${k==="nmi"?'inputmode="numeric" autocomplete="off"':""}>${k==="nmi"?`<div class="note" id="nmi-note">${nmiNote}</div>`:""}</div>`}).join("");
+  go("s-check");
+}
+function nmiCheck(v){
+  v=v.replace(/\s/g,"");
+  if(!/^\d{10,11}$/.test(v))return '<span class="note bad">An NMI is 10 digits, plus a check digit at the end.</span>';
+  const want=BillParse.nmiChecksum(v.slice(0,10)), d=BillParse.dnspFor(v.slice(0,10));
+  const net=d?` Network: ${esc(d.name)} (${d.state}).`:" The number doesn't match any network's range.";
+  if(v.length===10)return `<span class="note ok">Check digit is ${want}.${net}</span>`;
+  return +v[10]===want?`<span class="note ok">✓ Check digit is right.${net}</span>`:`<span class="note bad">The last digit should be ${want}. One of the numbers is probably misread.${net}</span>`;
+}
+document.addEventListener("input",e=>{
+  const k=e.target.dataset&&e.target.dataset.k;if(!k)return;f(k).value=e.target.value.trim();
+  if(k==="nmi"){$("nmi-note").innerHTML=nmiCheck(e.target.value);const d=BillParse.dnspFor(e.target.value.replace(/\s/g,"").slice(0,10));if(d&&!f("dnsp").value){f("dnsp").value=d.name;$("f-dnsp").value=d.name}}
+});
+
+/* ---------- done ---------- */
+function plain(){return MAIN.map(k=>f(k)).map(x=>`${x.label}: ${x.value||"(to add)"}`).join("\n")}
+function showDone(){
+  $("summary").innerHTML=MAIN.map(k=>f(k)).map(x=>`<dt>${esc(x.label)}</dt><dd>${esc(x.value)||'<span class="muted">To add</span>'}</dd>`).join("");
+  const other=R.fields.filter(x=>!MAIN.includes(x.key)&&x.value);
+  $("extra").innerHTML='<table>'+other.map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.value)}</td></tr>`).join("")+R.usage.map(u=>`<tr><td>${esc(u.label)}</td><td>${u.kwh.toLocaleString("en-AU")} kWh</td></tr>`).join("")+"</table>";
+  $("more").hidden=!other.length&&!R.usage.length;
+  $("handoff").href="mailto:qld.pocketbackup@gmail.com?subject="+encodeURIComponent("Grid application: "+(f("address").value||"new job"))+"&body="+encodeURIComponent("Hi Pocket Backup,\n\nPlease lodge the grid application for this job.\n\n"+plain()+"\n\nSystem (panels, inverter, battery):\nInstall date:\n\nThanks");
+  go("s-done");
+}
+$("confirm").addEventListener("click",showDone);
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(plain());$("copy").textContent="Copied"}catch(e){prompt("Copy these details:",plain())}setTimeout(()=>$("copy").textContent="Copy the details",2000)});
+
+/* ---------- start ---------- */
+function restart(){R=null;$("file").value="";go("s-drop")}
+document.querySelectorAll("[data-restart]").forEach(b=>b.addEventListener("click",restart));
+const drop=$("drop");
+drop.addEventListener("click",()=>$("file").click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("on")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("on")}));
+drop.addEventListener("drop",e=>{const fl=e.dataTransfer.files[0];if(fl)read(fl)});
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>{e.preventDefault();const fl=e.dataTransfer&&e.dataTransfer.files[0];if(fl&&$("s-drop").classList.contains("on"))read(fl)});
+$("file").addEventListener("change",e=>{const fl=e.target.files[0];if(fl)read(fl)});
+$("sample").addEventListener("click",async()=>{const r=await fetch("/bill/sample-bill.pdf");const b=await r.blob();read(new File([b],"sample-bill.pdf",{type:"application/pdf"}))});
+</script>
+</body>
+</html>

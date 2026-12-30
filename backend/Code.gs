@@ -22,6 +22,15 @@
  * is shown to the electrician in the app as "our question".
  */
 
+/* Free trial rules. Change them here only; the app reads them from the back end. */
+var TRIAL = {
+  days: 14,                         // trial length, counted from the first login
+  jobs: 3,                          // requests a trial client can send
+  services: ['quote', 'invoice'],   // grid and STC stay paid-only
+  maxActive: 3,                     // trials running at once; extra sign-ups go on a waitlist
+  autoApprove: false                // false = Eva sets active to "yes" in Clients before they can log in
+};
+
 var STATUS = ['new', 'needinfo', 'ready', 'lodged', 'done'];
 var LABELS = {
   'new': 'PB/1 New',
@@ -42,13 +51,14 @@ var MAX_PHOTOS = 8, MAX_ATTACH_BYTES = 18 * 1024 * 1024;
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
-  sheet_(ss, 'Clients', ['token', 'business', 'contact_name', 'email', 'active']);
+  sheet_(ss, 'Clients', ['token', 'business', 'contact_name', 'email', 'active', 'plan', 'trial_start', 'phone', 'signed_up']);
   sheet_(ss, 'Requests', REQ_HEAD);
   sheet_(ss, 'Log', ['time', 'token', 'text']);
+  sheet_(ss, 'Feedback', ['time', 'business', 'email', 'helped', 'not_working', 'would_pay', 'note']);
   sheet_(ss, 'Sessions', ['session_hash', 'token', 'created', 'expires']);
   var c = ss.getSheetByName('Clients');
   if (c.getLastRow() < 2) {
-    c.appendRow([newToken_(), 'Harbour Line Electrical (TEST)', 'Dan', me_(), 'yes']);
+    c.appendRow([newToken_(), 'Harbour Line Electrical (TEST)', 'Dan', me_(), 'yes', 'trial', '', '', new Date()]);
   }
   Object.keys(LABELS).forEach(function (k) {
     if (!GmailApp.getUserLabelByName(LABELS[k])) GmailApp.createLabel(LABELS[k]);
@@ -82,14 +92,17 @@ function doPost(e) {
     if (data.action === 'code') return json_(sendCode_(data.email));
     if (data.action === 'verify') return json_(verify_(data.email, data.code));
     if (data.action === 'logout') { endSession_(data.s); return json_({ ok: true }); }
+    if (data.action === 'signup') return json_(signup_(data));
     var client = session_(data.s);
     if (!client) return json_(SIGNED_OUT);
     if (data.action === 'submit') submit_(client, data);
     else if (data.action === 'answer') answer_(client, data);
+    else if (data.action === 'feedback') feedback_(client, data);
     else return json_({ error: 'Unknown action' });
     return json_(state_(client));
   } catch (err) {
-    return json_({ error: 'Could not save. Please try again in a minute.' });
+    var m = String(err && err.message || '');
+    return json_({ error: m.indexOf('USER:') === 0 ? m.slice(5) : 'Could not save. Please try again in a minute.' });
   } finally {
     lock.releaseLock();
   }
@@ -126,6 +139,7 @@ function verify_(email, code) {
   cache.remove(key);
   var client = rows_('Clients').filter(function (r) { return r.email.trim().toLowerCase() === email && r.active !== 'no'; })[0];
   if (!client) return bad;
+  if (client.plan === 'trial' && !client.trial_start) { setClient_(client.token, 'trial_start', new Date()); client.trial_start = new Date(); }
   var s = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   var now = new Date();
   SpreadsheetApp.getActive().getSheetByName('Sessions').appendRow([hash_(s), client.token, now, new Date(now.getTime() + 90 * 86400000)]);
@@ -158,6 +172,12 @@ function hash_(x) {
 
 function submit_(client, d) {
   if (!SVC[d.svc]) throw new Error('bad service');
+  var t = trial_(client);
+  if (t) {
+    if (t.services.indexOf(d.svc) < 0) throw new Error('USER:' + SVC[d.svc] + ' is not part of the free trial.');
+    if (t.daysLeft <= 0) throw new Error('USER:Your free trial has ended. Reply to our email to keep going.');
+    if (t.jobsLeft <= 0) throw new Error('USER:You have used all ' + TRIAL.jobs + ' free trial jobs. Reply to our email to keep going.');
+  }
   var sh = SpreadsheetApp.getActive().getSheetByName('Requests');
   var id = 'R-' + (1000 + sh.getLastRow());
   var blobs = [], links = [], size = 0;
@@ -219,6 +239,46 @@ function answer_(client, d) {
   log_(client.token, 'Got your answer for <b>' + esc_(r.customer || SVC[r.svc]) + '</b>. Working on it');
 }
 
+/* ---------- free trial ---------- */
+
+function trial_(client) {
+  if (client.plan !== 'trial') return null;
+  var start = client.trial_start ? new Date(client.trial_start).getTime() : Date.now();
+  var used = rows_('Requests').filter(function (r) { return r.token === client.token; }).length;
+  return {
+    days: TRIAL.days, jobs: TRIAL.jobs, services: TRIAL.services,
+    daysLeft: Math.max(0, Math.ceil((start + TRIAL.days * 86400000 - Date.now()) / 86400000)),
+    jobsLeft: Math.max(0, TRIAL.jobs - used)
+  };
+}
+
+function signup_(d) {
+  var email = clean_(d.email).toLowerCase(), name = clean_(d.name), biz = clean_(d.business), phone = clean_(d.phone, 30);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name || !biz) return { error: 'Please fill in your name, business and email.' };
+  if (!d.privacy) return { error: 'Please tick that you have read the privacy note.' };
+  var all = rows_('Clients');
+  if (all.some(function (r) { return r.email.trim().toLowerCase() === email; })) return { ok: true, status: 'exists' };
+  var running = all.filter(function (r) { return r.plan === 'trial' && r.active === 'yes' && (!r.trial_start || Date.now() - new Date(r.trial_start).getTime() < TRIAL.days * 86400000); }).length;
+  var status = running >= TRIAL.maxActive ? 'waitlist' : (TRIAL.autoApprove ? 'yes' : 'pending');
+  SpreadsheetApp.getActive().getSheetByName('Clients').appendRow([newToken_(), biz, name, email, status, 'trial', '', phone, new Date()]);
+  MailApp.sendEmail(me_(), 'Free trial sign-up: ' + biz + ' (' + status + ')',
+    name + '\n' + biz + '\n' + email + '\n' + phone + '\n\nStatus: ' + status +
+    (status === 'pending' ? '\nTo let them in, set active to "yes" in the Clients sheet, then email them.' : ''), { name: 'Pocket Backup app' });
+  return { ok: true, status: status === 'yes' ? 'active' : status };
+}
+
+function feedback_(client, d) {
+  SpreadsheetApp.getActive().getSheetByName('Feedback').appendRow([new Date(), client.business, client.email,
+    clean_(d.helped, 40), clean_(d.notWorking, 2000), clean_(d.pay, 60), clean_(d.note, 2000)]);
+  log_(client.token, 'Got your feedback. Thank you');
+}
+
+function setClient_(token, field, value) {
+  var sh = SpreadsheetApp.getActive().getSheetByName('Clients');
+  var v = sh.getDataRange().getValues(), col = v[0].indexOf(field);
+  for (var i = 1; i < v.length; i++) if (v[i][0] === token && col >= 0) { sh.getRange(i + 1, col + 1).setValue(value); return; }
+}
+
 /* ---------- Gmail label -> sheet, every 5 minutes ---------- */
 
 function syncFromGmail() {
@@ -272,7 +332,7 @@ function state_(client) {
   var log = rows_('Log').filter(function (l) { return l.token === client.token; }).slice(-20).reverse().map(function (l) {
     return { t: Math.round((new Date(l.time).getTime() - now) / DAY), x: l.text };
   });
-  return { ok: true, client: { business: client.business, contact: client.contact_name }, jobs: jobs, reqs: reqs, log: log };
+  return { ok: true, client: { business: client.business, contact: client.contact_name }, trial: trial_(client), jobs: jobs, reqs: reqs, log: log };
 }
 
 /* ---------- helpers ---------- */
